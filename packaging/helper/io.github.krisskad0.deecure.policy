@@ -97,6 +97,15 @@
       <allow_active>auth_admin</allow_active>
     </defaults>
   </action>
+  <action id="io.github.krisskad0.deecure.set-docker">
+    <description>Start or stop Docker</description>
+    <message>Authentication is required to start or stop Docker</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
   <action id="io.github.krisskad0.deecure.remove-kernels">
     <description>Remove old kernels</description>
     <message>Authentication is required to remove old kernels</message>

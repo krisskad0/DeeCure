@@ -5,11 +5,11 @@
 use std::sync::PoisonError;
 
 use deecure_core::rpc::{
-    EventList, EventParams, EventsParams, FixPlanParams, FixRecordParams, FixUndoneParams,
-    InventoryParams, MAX_EVENTS, MAX_MESSAGE_BYTES, MAX_POINTS, MetricsParams, PROTOCOL_VERSION,
-    PackageDetailParams, ProcessDetailParams, Request, RequestId, Response, RpcError,
-    SetNotifySettingsParams, SetUpdateSettingsParams, SetWarningSettingsParams, SnapshotParams,
-    StatusReport, VersionInfo, WarningLimit, WarningRule, WarningSettings, method,
+    ContainerLogsParams, EventList, EventParams, EventsParams, FixPlanParams, FixRecordParams,
+    FixUndoneParams, InventoryParams, MAX_EVENTS, MAX_MESSAGE_BYTES, MAX_POINTS, MetricsParams,
+    PROTOCOL_VERSION, PackageDetailParams, ProcessDetailParams, Request, RequestId, Response,
+    RpcError, SetNotifySettingsParams, SetUpdateSettingsParams, SetWarningSettingsParams,
+    SnapshotParams, StatusReport, VersionInfo, WarningLimit, WarningRule, WarningSettings, method,
 };
 use deecure_core::{Timestamp, VERSION, health, thin};
 use serde::Serialize;
@@ -171,6 +171,12 @@ pub async fn handle(request: Request, agent: &Agent) -> Response {
         },
         method::PACKAGE_DETAIL => match params::<PackageDetailParams>(&request) {
             Ok(p) => inventory::package_detail(&p.name, agent)
+                .await
+                .map_err(|why| RpcError::new(RpcError::INVALID_PARAMS, why)),
+            Err(e) => Err(e),
+        },
+        method::CONTAINER_LOGS => match params::<ContainerLogsParams>(&request) {
+            Ok(p) => inventory::container_logs(&p.id, agent)
                 .await
                 .map_err(|why| RpcError::new(RpcError::INVALID_PARAMS, why)),
             Err(e) => Err(e),

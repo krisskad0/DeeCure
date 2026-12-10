@@ -205,7 +205,88 @@ pub const ACTIONS: &[(&str, &str, Option<&str>)] = &[
         "Turn Wi-Fi power saving on or off",
         Some("uuid|on|off|default"),
     ),
+    (
+        "containers.start",
+        "Start a Docker container",
+        Some("container id"),
+    ),
+    (
+        "containers.stop",
+        "Stop a Docker container",
+        Some("container id"),
+    ),
+    (
+        "containers.restart",
+        "Restart a Docker container",
+        Some("container id"),
+    ),
+    (
+        "containers.remove_stopped",
+        "Remove stopped Docker containers",
+        None,
+    ),
+    (
+        "containers.remove_image",
+        "Remove a Docker image",
+        Some("image id"),
+    ),
+    (
+        "containers.remove_volume",
+        "Remove a Docker volume",
+        Some("volume name"),
+    ),
+    (
+        "containers.remove_network",
+        "Remove a Docker network",
+        Some("network id"),
+    ),
+    ("containers.clean_up", "Clean up Docker", None),
+    ("containers.start_docker", "Start Docker", Some("now|boot")),
+    ("containers.stop_docker", "Stop Docker", Some("now|boot")),
 ];
+
+/// A full Docker container or network ID: 64 lowercase hex characters, so never an option
+/// or a name.
+pub fn is_docker_id(s: &str) -> bool {
+    s.len() == 64
+        && s.chars()
+            .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
+}
+
+/// A Docker image ID: `sha256:` and 64 lowercase hex characters.
+pub fn is_image_id(s: &str) -> bool {
+    s.strip_prefix("sha256:").is_some_and(is_docker_id)
+}
+
+/// An image name with its tag, such as `postgres:16` or `ghcr.io/org/app:1.2`: never an
+/// option, and only the characters Docker allows in a reference.
+pub fn is_image_ref(s: &str) -> bool {
+    (1..=255).contains(&s.len())
+        && s.chars().next().is_some_and(|c| c.is_ascii_alphanumeric())
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || "._-/:@".contains(c))
+}
+
+/// A Docker volume name: a letter or digit first, then letters, digits, `_ . -`, as Docker
+/// requires. So never an option or a path.
+pub fn is_volume_name(s: &str) -> bool {
+    (1..=255).contains(&s.len())
+        && s.chars().next().is_some_and(|c| c.is_ascii_alphanumeric())
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
+}
+
+/// When Docker starts by itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DockerStart {
+    /// At every boot: `docker.service` (and `docker.socket`) enabled.
+    AtBoot,
+    /// When a program first uses it: only `docker.socket` enabled.
+    OnUse,
+    /// Never by itself: both disabled.
+    Off,
+}
 
 /// Whether a step can be taken back.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -232,6 +313,59 @@ pub enum Call {
     DockerPruneImages,
     /// `docker builder prune --force`.
     DockerPruneBuildCache,
+    /// `docker start <id>`.
+    StartContainer {
+        /// The full container ID ([`is_docker_id`]).
+        id: String,
+        /// Its name, for the messages.
+        name: String,
+    },
+    /// `docker stop <id>`: Docker asks it to quit, and ends it after its stop timeout.
+    StopContainer {
+        /// The full container ID ([`is_docker_id`]).
+        id: String,
+        /// Its name, for the messages.
+        name: String,
+    },
+    /// `docker restart <id>`.
+    RestartContainer {
+        /// The full container ID ([`is_docker_id`]).
+        id: String,
+        /// Its name, for the messages.
+        name: String,
+    },
+    /// `docker rm <id>`: never `--force` (a running container is refused) and never
+    /// `--volumes` (its volumes stay).
+    RemoveContainer {
+        /// The full container ID ([`is_docker_id`]).
+        id: String,
+        /// Its name, for the messages.
+        name: String,
+    },
+    /// `docker rmi`: never `--force`, so an image a container uses is refused.
+    RemoveImage {
+        /// The image ID ([`is_image_id`]).
+        id: String,
+        /// The name to remove, such as `postgres:16` ([`is_image_ref`]). It must still name
+        /// this image when the step runs. An image with other names loses only this one.
+        /// `None` removes the image by its ID (an image without a name).
+        tag: Option<String>,
+    },
+    /// `docker volume rm <name>`: never `--force`, so a volume a container uses is refused.
+    /// Everything in it is deleted.
+    RemoveVolume {
+        /// The volume ([`is_volume_name`]).
+        name: String,
+    },
+    /// `docker network rm <id>`: refused while a container uses it.
+    RemoveNetwork {
+        /// The full network ID ([`is_docker_id`]).
+        id: String,
+        /// Its name, for the messages.
+        name: String,
+    },
+    /// `docker network prune --force`: networks you made that no container uses.
+    DockerPruneNetworks,
     /// Turn a login app on or off (a user override in `~/.config/autostart`).
     SetStartupApp {
         /// The `.desktop` file name.
@@ -314,6 +448,21 @@ pub enum Call {
         unit: String,
         /// Enable and start, or disable and stop.
         enabled: bool,
+    },
+    /// Start or stop Docker now: `docker.service` and, when it exists, `docker.socket`
+    /// together (with the socket left on, the next `docker` command would start Docker again).
+    /// With `start`, also set when Docker starts by itself.
+    SetDocker {
+        /// Running after this step.
+        running: bool,
+        /// When Docker starts by itself from now on; `None` leaves it as it is. `AtBoot`
+        /// needs `running`, and `Off` needs it stopped.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        start: Option<DockerStart>,
+        /// How it started before, so the undo puts back exactly that. The helper does not
+        /// use it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        before: Option<DockerStart>,
     },
     /// `apt-get purge` for old kernel packages (never the running one or the newest).
     RemoveKernels {
@@ -501,6 +650,14 @@ impl Call {
                 | Call::ClearThumbnails
                 | Call::DockerPruneImages
                 | Call::DockerPruneBuildCache
+                | Call::StartContainer { .. }
+                | Call::StopContainer { .. }
+                | Call::RestartContainer { .. }
+                | Call::RemoveContainer { .. }
+                | Call::RemoveImage { .. }
+                | Call::RemoveVolume { .. }
+                | Call::RemoveNetwork { .. }
+                | Call::DockerPruneNetworks
                 | Call::SetStartupApp { .. }
                 | Call::EndProcess { .. }
                 | Call::SetPowerProfile { .. }
@@ -696,6 +853,70 @@ mod tests {
             serde_json::from_value::<Call>(json!({"op": "rm_rf", "path": "/"})).is_err(),
             "unknown operations cannot be read"
         );
+    }
+
+    #[test]
+    fn docker_calls_run_as_the_user_except_starting_and_stopping_docker() {
+        let id = "a".repeat(64);
+        let stop = Call::StopContainer {
+            id: id.clone(),
+            name: "pg".into(),
+        };
+        assert!(!stop.admin());
+        assert_eq!(
+            serde_json::to_value(&stop).unwrap(),
+            json!({"op": "stop_container", "id": id, "name": "pg"})
+        );
+        let docker = Call::SetDocker {
+            running: false,
+            start: None,
+            before: None,
+        };
+        assert!(docker.admin());
+        assert_eq!(
+            serde_json::to_value(&docker).unwrap(),
+            json!({"op": "set_docker", "running": false})
+        );
+        assert_eq!(
+            serde_json::to_value(Call::SetDocker {
+                running: false,
+                start: Some(DockerStart::Off),
+                before: Some(DockerStart::OnUse),
+            })
+            .unwrap(),
+            json!({"op": "set_docker", "running": false, "start": "off", "before": "on_use"})
+        );
+        assert!(is_docker_id(&id));
+        for bad in [
+            "",
+            "pg",
+            &"a".repeat(12),
+            &"A".repeat(64),
+            &format!("-{}", "a".repeat(63)),
+        ] {
+            assert!(!is_docker_id(bad), "{bad}");
+        }
+        assert!(is_image_id(&format!("sha256:{id}")));
+        assert!(!is_image_id(&id));
+        for good in ["postgres:16", "ghcr.io/org/app:1.2", "redis"] {
+            assert!(is_image_ref(good), "{good}");
+        }
+        for bad in ["", "-f", "--force", "a b", "x;rm"] {
+            assert!(!is_image_ref(bad), "{bad}");
+        }
+        for good in ["pgdata", "app_db-1.data", &"a".repeat(64)] {
+            assert!(is_volume_name(good), "{good}");
+        }
+        for bad in ["", "-f", "../x", "a/b", ".hidden", "a b"] {
+            assert!(!is_volume_name(bad), "{bad}");
+        }
+        assert!(
+            !Call::RemoveVolume {
+                name: "pgdata".into()
+            }
+            .admin()
+        );
+        assert!(!Call::DockerPruneNetworks.admin());
     }
 
     #[test]

@@ -954,6 +954,11 @@ mod tests {
                 enabled: true,
             },
             Call::RemoveKernels { versions: vec![] },
+            Call::SetDocker {
+                running: false,
+                start: None,
+                before: None,
+            },
             Call::SetBatteryAction {
                 action: "PowerOff".into(),
                 percent: 5,

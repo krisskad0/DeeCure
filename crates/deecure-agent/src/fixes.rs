@@ -6,12 +6,12 @@
 
 use std::time::Duration;
 
-use deecure_core::fix::{Call, Plan, Step, Undo};
+use deecure_core::fix::{Call, DockerStart, Plan, Step, Undo};
 use deecure_core::{FixActionId, RuleId, SnapshotKind};
 
 use crate::collect::UpdatesInfo;
 use crate::context::Agent;
-use crate::inventory::{command, kernel, packages, storage, units};
+use crate::inventory::{command, containers, kernel, packages, storage, units};
 use crate::store;
 
 pub use deecure_core::fix::ACTIONS;
@@ -168,6 +168,93 @@ async fn storage_steps(agent: &Agent, candidate: &storage::Candidate) -> Vec<Ste
             .collect(),
         _ => Vec::new(),
     }
+}
+
+/// A stopped container that saved this much inside itself is not ticked for removal.
+const KEEP_CONTAINER_BYTES: u64 = 1_000_000;
+
+/// Bytes in Docker's decimal units: "512 B", "12 kB", "3.4 MB", "1.2 GB".
+fn size_text(bytes: u64) -> String {
+    let b = bytes as f64;
+    if b >= 1e9 {
+        format!("{:.1} GB", b / 1e9)
+    } else if b >= 1e6 {
+        format!("{:.1} MB", b / 1e6)
+    } else if b >= 1e3 {
+        format!("{:.0} kB", b / 1e3)
+    } else {
+        format!("{bytes} B")
+    }
+}
+
+/// "1 container", "3 containers".
+fn count_words(n: usize, word: &str) -> String {
+    format!("{n} {word}{}", if n == 1 { "" } else { "s" })
+}
+
+/// "postgres:16", or the short ID for an image without a name.
+fn image_label(i: &containers::Image) -> String {
+    if i.repository == "<none>" {
+        short_image(&i.id).to_owned()
+    } else {
+        format!("{}:{}", i.repository, i.tag)
+    }
+}
+
+/// `sha256:0123456789ab…` → `0123456789ab`.
+fn short_image(id: &str) -> &str {
+    let hex = id.strip_prefix("sha256:").unwrap_or(id);
+    hex.get(..12).unwrap_or(hex)
+}
+
+/// One step per stopped container. Files a container saved inside itself (not in a volume)
+/// go with it, so one holding more than a little is left for the person to tick.
+fn stopped_steps(list: Vec<(containers::Container, u64)>) -> Vec<Step> {
+    list.into_iter()
+        .map(|(c, size)| {
+            let keep = size >= KEEP_CONTAINER_BYTES;
+            let mut description = format!("{} · {}", c.image, c.status);
+            if size > 0 {
+                description.push_str(&format!(
+                    " · {} of files saved inside it are removed with it",
+                    size_text(size)
+                ));
+            }
+            if keep {
+                description.push_str(". Not ticked: check that you do not need them");
+            }
+            description.push_str(". Its volumes stay.");
+            step(
+                &format!("rm-{}", c.id.get(..12).unwrap_or(&c.id)),
+                &format!("Remove {}", c.name),
+                description,
+                Some(size),
+                Undo::None,
+                !keep,
+                format!("docker rm {}", c.name),
+                Call::RemoveContainer {
+                    id: c.id,
+                    name: c.name,
+                },
+            )
+        })
+        .collect()
+}
+
+/// Removing one volume: its data is gone for good.
+fn volume_step(name: &str, size: u64, checked: bool) -> Step {
+    step(
+        &format!("volume-{name}"),
+        &format!("Remove volume {name}"),
+        "No container uses it. Everything saved in it is deleted for good: databases, uploads, and other files. There is no undo.".into(),
+        Some(size),
+        Undo::None,
+        checked,
+        format!("docker volume rm {name}"),
+        Call::RemoveVolume {
+            name: name.to_owned(),
+        },
+    )
 }
 
 /// Builds the plan for one fix. `subject` names the target for fixes that need one: a
@@ -402,6 +489,417 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
                     pid,
                     name: name.to_owned(),
                 },
+            )]
+        }
+        "containers.start" | "containers.stop" | "containers.restart" => {
+            let id = need(subject, "container")?;
+            let c = containers::find(&agent.root, id).await?;
+            let name = c.name.clone();
+            subtitle = name.clone();
+            let up = matches!(c.state.as_str(), "running" | "restarting");
+            if c.state == "paused" {
+                return Err(format!(
+                    "{name} is paused; resume it first with: docker unpause {name}"
+                ));
+            }
+            let (id, call_name) = (c.id.clone(), name.clone());
+            match action {
+                "containers.start" => {
+                    if up {
+                        return Err(format!("{name} is already running"));
+                    }
+                    vec![step(
+                        "start",
+                        "Start the container",
+                        c.image.clone(),
+                        None,
+                        Undo::Full,
+                        true,
+                        format!("docker start {name}"),
+                        Call::StartContainer {
+                            id,
+                            name: call_name,
+                        },
+                    )]
+                }
+                "containers.stop" => {
+                    if !up {
+                        return Err(format!("{name} is not running"));
+                    }
+                    let policy = containers::restart_policy(&c.id).await;
+                    let mut description = "Docker asks it to quit, and ends it if it is still running after its stop time (10 seconds unless the container sets another).".to_owned();
+                    if policy == "always" {
+                        description.push_str(
+                            " It is set to restart always, so it starts again when Docker starts, such as at the next boot.",
+                        );
+                    }
+                    vec![step(
+                        "stop",
+                        "Stop the container",
+                        description,
+                        None,
+                        Undo::Full,
+                        true,
+                        format!("docker stop {name}"),
+                        Call::StopContainer {
+                            id,
+                            name: call_name,
+                        },
+                    )]
+                }
+                _ => vec![step(
+                    "restart",
+                    "Restart the container",
+                    "Docker stops it, then starts it again. Work it holds only in memory is lost."
+                        .into(),
+                    None,
+                    Undo::None,
+                    true,
+                    format!("docker restart {name}"),
+                    Call::RestartContainer {
+                        id,
+                        name: call_name,
+                    },
+                )],
+            }
+        }
+        "containers.remove_stopped" => {
+            if !containers::docker_up(&agent.root).await {
+                return Err("Docker is not running".into());
+            }
+            let list = containers::stopped(&agent.root).await;
+            subtitle = count_words(list.len(), "stopped container");
+            stopped_steps(list)
+        }
+        "containers.remove_image" => {
+            let id = need(subject, "image")?;
+            if !deecure_core::fix::is_image_id(id) {
+                return Err("not a Docker image ID".into());
+            }
+            let (images, _, _) = containers::images_and_volumes(&agent.root).await?;
+            let rows: Vec<_> = images.iter().filter(|i| i.id == id).collect();
+            let first = rows.first().ok_or("this image is not there any more")?;
+            if first.containers > 0 {
+                return Err(format!(
+                    "{} is used by {}. Remove those containers first.",
+                    image_label(first),
+                    count_words(first.containers as usize, "container")
+                ));
+            }
+            let (names, pulled) = containers::image_names(id)
+                .await
+                .ok_or("this image is not there any more")?;
+            let size = storage::docker_size(&first.unique_size);
+            subtitle = if names.is_empty() {
+                "An image without a name".into()
+            } else {
+                names.join(", ")
+            };
+            let (undo, again) = if pulled {
+                (
+                    Undo::Regenerates,
+                    "It came from a registry, so docker pull gets it again.",
+                )
+            } else {
+                (
+                    Undo::None,
+                    "It was built on this computer: only a new build makes it again.",
+                )
+            };
+            if names.is_empty() {
+                vec![step(
+                    "rmi",
+                    "Remove the image",
+                    format!("Not used by any container. {again}"),
+                    Some(size),
+                    undo,
+                    true,
+                    format!("docker rmi {}", short_image(id)),
+                    Call::RemoveImage {
+                        id: id.to_owned(),
+                        tag: None,
+                    },
+                )]
+            } else {
+                // One step per name: the image goes with its last name, so the space is
+                // counted on that step only.
+                let last = names.len() - 1;
+                names
+                    .iter()
+                    .enumerate()
+                    .map(|(n, name)| {
+                        step(
+                            &format!("rmi-{n}"),
+                            &format!("Remove {name}"),
+                            if n == last {
+                                format!("Not used by any container. {again}")
+                            } else {
+                                "Only this name goes: the image keeps its other names.".into()
+                            },
+                            (n == last).then_some(size),
+                            undo,
+                            true,
+                            format!("docker rmi {name}"),
+                            Call::RemoveImage {
+                                id: id.to_owned(),
+                                tag: Some(name.clone()),
+                            },
+                        )
+                    })
+                    .collect()
+            }
+        }
+        "containers.remove_volume" => {
+            let name = need(subject, "volume")?;
+            if !deecure_core::fix::is_volume_name(name) {
+                return Err("not a Docker volume name".into());
+            }
+            let (all, _) = containers::containers_and_networks(&agent.root).await?;
+            let users: Vec<&str> = all
+                .iter()
+                .filter(|c| c.volumes.iter().any(|v| v == name))
+                .map(|c| c.name.as_str())
+                .collect();
+            if !users.is_empty() {
+                return Err(format!(
+                    "{name} is used by {}. Remove those containers first.",
+                    users.join(", ")
+                ));
+            }
+            let (_, volumes, _) = containers::images_and_volumes(&agent.root).await?;
+            let volume = volumes
+                .iter()
+                .find(|v| v.name == name)
+                .ok_or("this volume is not there any more")?;
+            subtitle = name.to_owned();
+            vec![volume_step(name, storage::docker_size(&volume.size), true)]
+        }
+        "containers.remove_network" => {
+            let id = need(subject, "network")?;
+            if !deecure_core::fix::is_docker_id(id) {
+                return Err("not a Docker network ID".into());
+            }
+            let (_, networks) = containers::containers_and_networks(&agent.root).await?;
+            let net = networks
+                .into_iter()
+                .find(|n| n.id == id)
+                .ok_or("this network is not there any more")?;
+            if net.builtin {
+                return Err(format!(
+                    "{} is Docker's own network, and Docker does not allow removing it",
+                    net.name
+                ));
+            }
+            if !net.containers.is_empty() {
+                return Err(format!(
+                    "{} is used by {}. Remove those containers first.",
+                    net.name,
+                    net.containers.join(", ")
+                ));
+            }
+            subtitle = net.name.clone();
+            vec![step(
+                "network",
+                &format!("Remove network {}", net.name),
+                "No container uses it. A Docker Compose project makes its network again on the next docker compose up.".into(),
+                None,
+                Undo::None,
+                true,
+                format!("docker network rm {}", net.name),
+                Call::RemoveNetwork {
+                    id: net.id,
+                    name: net.name,
+                },
+            )]
+        }
+        "containers.clean_up" => {
+            let stopped = containers::stopped(&agent.root).await;
+            let (all, networks) = containers::containers_and_networks(&agent.root).await?;
+            let (images, volumes, cache) = containers::images_and_volumes(&agent.root).await?;
+            subtitle = "What Docker keeps that nothing uses".into();
+            let removed: Vec<&str> = stopped.iter().map(|(c, _)| c.name.as_str()).collect();
+            let mut steps = stopped_steps(stopped.clone());
+            let unused_images: Vec<_> = images.iter().filter(|i| i.containers == 0).collect();
+            if !unused_images.is_empty() || !removed.is_empty() {
+                steps.push(step(
+                    "images",
+                    "Remove unused images",
+                    format!(
+                        "{} no container uses, and those only the removed containers used. docker pull gets an image from a registry again; one built here needs a new build.",
+                        count_words(unused_images.len(), "image")
+                    ),
+                    Some(
+                        unused_images
+                            .iter()
+                            .map(|i| storage::docker_size(&i.unique_size))
+                            .sum(),
+                    ),
+                    Undo::Regenerates,
+                    true,
+                    "docker image prune --all --force".into(),
+                    Call::DockerPruneImages,
+                ));
+            }
+            let cache_size: u64 = cache
+                .iter()
+                .filter(|c| !c.in_use)
+                .map(|c| storage::docker_size(&c.size))
+                .sum();
+            if cache.iter().any(|c| !c.in_use) {
+                steps.push(step(
+                    "build-cache",
+                    "Clear the build cache",
+                    "Layers kept from earlier builds; the next build makes what it needs.".into(),
+                    Some(cache_size),
+                    Undo::Regenerates,
+                    true,
+                    "docker builder prune --force".into(),
+                    Call::DockerPruneBuildCache,
+                ));
+            }
+            // Networks only the removed containers joined go too.
+            let spare: Vec<&str> = networks
+                .iter()
+                .filter(|n| {
+                    !n.builtin && n.containers.iter().all(|c| removed.contains(&c.as_str()))
+                })
+                .map(|n| n.name.as_str())
+                .collect();
+            if !spare.is_empty() {
+                steps.push(step(
+                    "networks",
+                    "Remove unused networks",
+                    format!("{}. A Docker Compose project makes its network again on the next docker compose up.", spare.join(", ")),
+                    None,
+                    Undo::None,
+                    true,
+                    "docker network prune --force".into(),
+                    Call::DockerPruneNetworks,
+                ));
+            }
+            // Volumes hold data: listed one by one, and never ticked.
+            for v in volumes
+                .iter()
+                .filter(|v| v.links == 0 && !all.iter().any(|c| c.volumes.contains(&v.name)))
+            {
+                steps.push(volume_step(&v.name, storage::docker_size(&v.size), false));
+            }
+            steps
+        }
+        "containers.start_docker" | "containers.stop_docker" => {
+            let boot = match need(subject, "choice (now or boot)")? {
+                "now" => false,
+                "boot" => true,
+                other => return Err(format!("'{other}' is not now or boot")),
+            };
+            let engine = containers::engine(&agent.root).await.ok_or(
+                "Docker's service is not on this computer, so DeeCure cannot start or stop it",
+            )?;
+            let start = action == "containers.start_docker";
+            subtitle = "docker.service".into();
+            let units = "docker.socket docker.service";
+            let later = match engine.starts {
+                DockerStart::AtBoot => "Docker starts again at the next boot.",
+                DockerStart::OnUse => {
+                    "After the next restart of the computer, Docker starts again when a program uses it."
+                }
+                DockerStart::Off => {
+                    "Docker does not start by itself, so it stays off until you start it."
+                }
+            };
+            let (title, description, command, call) = match (start, boot) {
+                (true, false) => {
+                    if engine.running {
+                        return Err("Docker is already running".into());
+                    }
+                    (
+                        "Start Docker now",
+                        match engine.starts {
+                            DockerStart::AtBoot => "It also starts at every boot.",
+                            DockerStart::OnUse => "Nothing changes about when it starts by itself.",
+                            DockerStart::Off => {
+                                "Only until the computer restarts: Docker does not start by itself."
+                            }
+                        }
+                        .to_owned(),
+                        format!("sudo systemctl start {units}"),
+                        Call::SetDocker {
+                            running: true,
+                            start: None,
+                            before: None,
+                        },
+                    )
+                }
+                (true, true) => {
+                    if engine.running && engine.starts == DockerStart::AtBoot {
+                        return Err("Docker already runs and starts at boot".into());
+                    }
+                    (
+                        "Start Docker now and at every boot",
+                        "Containers set to restart start with it.".to_owned(),
+                        format!("sudo systemctl enable {units} && sudo systemctl start {units}"),
+                        Call::SetDocker {
+                            running: true,
+                            start: Some(DockerStart::AtBoot),
+                            before: Some(engine.starts),
+                        },
+                    )
+                }
+                (false, boot) => {
+                    if !engine.running && (!boot || engine.starts == DockerStart::Off) {
+                        return Err(if boot {
+                            "Docker is already off".into()
+                        } else {
+                            "Docker is not running".into()
+                        });
+                    }
+                    let names = containers::running_names(&agent.root).await;
+                    let mut description = if names.is_empty() {
+                        "No container is running. ".to_owned()
+                    } else {
+                        format!("These containers stop: {}. ", names.join(", "))
+                    };
+                    description.push_str(if boot {
+                        "Docker does not start at boot, or when a program uses it, until you turn it on again."
+                    } else {
+                        later
+                    });
+                    if boot {
+                        (
+                            "Stop Docker and do not start it by itself",
+                            description,
+                            format!(
+                                "sudo systemctl disable {units} && sudo systemctl stop {units}"
+                            ),
+                            Call::SetDocker {
+                                running: false,
+                                start: Some(DockerStart::Off),
+                                before: Some(engine.starts),
+                            },
+                        )
+                    } else {
+                        (
+                            "Stop Docker now",
+                            description,
+                            format!("sudo systemctl stop {units}"),
+                            Call::SetDocker {
+                                running: false,
+                                start: None,
+                                before: None,
+                            },
+                        )
+                    }
+                }
+            };
+            vec![step(
+                "docker",
+                title,
+                description,
+                None,
+                Undo::Full,
+                true,
+                command,
+                call,
             )]
         }
         "power.set_profile" => {
@@ -1530,6 +2028,46 @@ mod tests {
         );
         assert!(plan(&a, "storage.format_disk", None).await.is_err());
         assert!(plan(&a, "power.set_profile", Some("turbo")).await.is_err());
+        // Bad container and Docker subjects are refused before Docker is asked anything.
+        for action in ["containers.start", "containers.stop", "containers.restart"] {
+            assert!(plan(&a, action, None).await.is_err(), "{action}");
+            for id in ["pg-dev", "--all", "abc123"] {
+                assert_eq!(
+                    plan(&a, action, Some(id)).await.unwrap_err(),
+                    "not a Docker container ID",
+                    "{action} {id}"
+                );
+            }
+        }
+        for (action, bad, why) in [
+            (
+                "containers.remove_image",
+                "postgres:16",
+                "not a Docker image ID",
+            ),
+            (
+                "containers.remove_volume",
+                "../home",
+                "not a Docker volume name",
+            ),
+            (
+                "containers.remove_network",
+                "bridge",
+                "not a Docker network ID",
+            ),
+        ] {
+            assert!(plan(&a, action, None).await.is_err(), "{action}");
+            assert_eq!(plan(&a, action, Some(bad)).await.unwrap_err(), why);
+        }
+        for action in ["containers.start_docker", "containers.stop_docker"] {
+            assert!(
+                plan(&a, action, Some("later"))
+                    .await
+                    .unwrap_err()
+                    .contains("not now or boot"),
+                "{action}"
+            );
+        }
         let p = plan(&a, "services.disable", Some("cups.service"))
             .await
             .unwrap();

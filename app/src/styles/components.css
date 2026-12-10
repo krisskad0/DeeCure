@@ -173,6 +173,13 @@ a.btn { text-decoration: none; }
 
 /* 22 Log line (the command block is above) */
 .log { margin: 0; padding: 6px 9px; border-radius: 5px; font-size: 12px; background: var(--panel-2); border: 1px solid var(--line); overflow-x: auto; }
+/* Container logs in the container drawer: the newest lines, error output in the warning color. */
+.ct-logs { max-height: 55vh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.ct-log-err { color: var(--warn-ink); }
+/* The Docker bar: service buttons on the left, clean-up buttons on the right; wraps when narrow. */
+.ct-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.ct-bar-note { margin: 10px 0 0; }
+.ct-cleanup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 
 /* Gallery (development only) */
 .gallery-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -705,6 +712,9 @@ input[type="checkbox"]:not([role="switch"]), input[type="radio"] { accent-color:
 .img-grid { margin-top: 10px; }
 .img-grid .img-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .img-grid li.img-unused { background: var(--track); border-color: transparent; }
+.img-grid li, .barlist li.bl-click { cursor: pointer; }
+.img-grid li:hover { border-color: var(--line-2); }
+.barlist li.bl-click:hover .bl-label { color: var(--accent-ink); }
 .log-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .log-summary.ruled { border-bottom: 1px solid var(--line); }
 @media (max-width: 860px) { .log-summary { grid-template-columns: 1fr; } }

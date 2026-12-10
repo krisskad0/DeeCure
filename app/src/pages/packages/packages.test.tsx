@@ -79,16 +79,16 @@ describe("Containers", () => {
     expect(dockerBytes("n/a")).toBe(0);
   });
 
-  it("warns about ports open to every network, and never offers volumes for deletion", async () => {
+  it("warns about ports open to every network, and that removing a volume deletes its data", async () => {
     await shows(ContainersList, "pg-dev is reachable from every network");
     await shows(ContainersImages, "Unused");
-    await shows(ContainersVolumes, /never offers to delete them/);
+    await shows(ContainersVolumes, /deletes its data for good/);
     await shows(ContainersVms, /No virtual machines/);
   });
 
   it("is honest when Docker is not running", async () => {
     docker = "not running";
-    await shows(ContainersList, /DeeCure does not start it/);
+    await shows(ContainersList, /its service is not running/);
   });
 });
 

@@ -12,6 +12,8 @@ export interface BarListRow {
   display?: string;
   tone?: "warn";
   mono?: boolean;
+  /** Makes the row a button, such as one that opens a drawer. */
+  onClick?: () => void;
 }
 
 export function BarList({ rows }: { rows: BarListRow[] }) {
@@ -19,7 +21,14 @@ export function BarList({ rows }: { rows: BarListRow[] }) {
   return (
     <ul className="barlist">
       {rows.map((row) => (
-        <li key={row.id ?? row.label}>
+        <li
+          key={row.id ?? row.label}
+          className={row.onClick ? "bl-click" : undefined}
+          onClick={row.onClick}
+          onKeyDown={row.onClick ? (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), row.onClick?.()) : undefined}
+          role={row.onClick ? "button" : undefined}
+          tabIndex={row.onClick ? 0 : undefined}
+        >
           <span className={`bl-label ${row.mono ? "mono" : ""}`} title={row.hint ? `${row.label} · ${row.hint}` : row.label}>
             {row.label}
             {row.hint && <span className="bl-hint">{row.hint}</span>}

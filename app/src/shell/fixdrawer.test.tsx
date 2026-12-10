@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FixPlan } from "../api";
-import { FixDrawer } from "./FixDrawer";
+import { CLOSE_AFTER_MS, FixDrawer } from "./FixDrawer";
 import { callIsAdmin } from "../api";
 
 const PLAN: FixPlan = {
@@ -57,13 +57,32 @@ describe("fix drawer", () => {
     expect(done).toHaveBeenCalled();
   });
 
+  it("a quick container fix closes by itself after it worked; other fixes wait for Close", async () => {
+    setAccess("full");
+    for (const [action, closes] of [
+      ["containers.stop", true],
+      ["storage.free_space", false],
+    ] as const) {
+      const close = vi.fn();
+      render(<FixDrawer action={action} onClose={close} />);
+      await waitFor(() => expect(screen.getByText("Empty Trash")).toBeTruthy());
+      fireEvent.click(screen.getByRole("button", { name: /Apply/ }));
+      // The finding check waits 2.5 s, then "Done" stays for CLOSE_AFTER_MS.
+      await waitFor(() => expect(screen.getByText(/^Done/)).toBeTruthy(), { timeout: 5000 });
+      await new Promise((r) => setTimeout(r, CLOSE_AFTER_MS + 300));
+      expect(close.mock.calls.length > 0, action).toBe(closes);
+      cleanup();
+    }
+  }, 20_000);
+
   it("knows which steps run as you and which need the password", () => {
-    for (const op of ["set_battery_saver", "set_screen_idle", "set_battery_idle_sleep", "set_keyboard_backlight", "set_radio", "set_wifi_power_save", "update_firmware", "set_power_profile"]) {
+    for (const op of ["start_container", "stop_container", "restart_container", "remove_container", "remove_image", "remove_volume", "remove_network", "docker_prune_networks", "set_battery_saver", "set_screen_idle", "set_battery_idle_sleep", "set_keyboard_backlight", "set_radio", "set_wifi_power_save", "update_firmware", "set_power_profile"]) {
       expect(callIsAdmin({ op }), op).toBe(false);
     }
     expect(callIsAdmin({ op: "remove_unused_flatpaks", system: false })).toBe(false);
     expect(callIsAdmin({ op: "remove_unused_flatpaks", system: true })).toBe(true);
     expect(callIsAdmin({ op: "clean_apt_cache" })).toBe(true);
+    expect(callIsAdmin({ op: "set_docker" })).toBe(true);
     expect(callIsAdmin({ op: "set_charge_limits" })).toBe(true);
   });
 
