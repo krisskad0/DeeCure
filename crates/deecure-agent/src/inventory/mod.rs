@@ -11,7 +11,7 @@ pub(crate) mod backups;
 mod bluetooth;
 pub(crate) mod cgroups;
 pub(crate) mod command;
-mod containers;
+pub(crate) mod containers;
 mod cpu_detail;
 mod devices_detail;
 mod diagnostics;
@@ -148,6 +148,12 @@ pub const KINDS: &[&str] = &[
 pub async fn process_detail(pid: u32, agent: &Agent) -> Result<Value, String> {
     let detail = process_detail::read(&agent.root, pid).await?;
     serde_json::to_value(detail).map_err(|e| e.to_string())
+}
+
+/// The newest log lines of one Docker container. `Err` holds a plain-English reason.
+pub async fn container_logs(id: &str, agent: &Agent) -> Result<Value, String> {
+    let logs = containers::container_logs(&agent.root, id).await?;
+    serde_json::to_value(logs).map_err(|e| e.to_string())
 }
 
 /// One installed package in depth. `Err` holds a plain-English reason.

@@ -4,7 +4,7 @@
 
 import { listen } from "@tauri-apps/api/event";
 import { createContext, useContext, useEffect, useState } from "react";
-import { type FixPlan, type StepResult, applyFix, callIsAdmin, getFixPlan, getStatus, toAppError } from "../api";
+import { type FixPlan, type FixRun, type StepResult, applyFix, callIsAdmin, getFixPlan, getStatus, toAppError } from "../api";
 import { AlertBanner } from "../components/AlertBanner";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
@@ -20,6 +20,18 @@ export const useFix = () => useContext(FixContext);
 
 const UNDO: Record<string, [Parameters<typeof StatusBadge>[0]["variant"], string]> = { full: ["ok", "Reversible"], regenerates: ["info", "Regenerates"], none: ["warn", "Irreversible"] };
 
+/** Quick fixes whose drawer closes by itself shortly after they worked: nothing more to read. */
+export const CLOSES_BY_ITSELF = new Set(["containers.start", "containers.stop", "containers.restart"]);
+/** How long "Done" stays before such a drawer closes: long enough to see the tick. */
+export const CLOSE_AFTER_MS = 500;
+
+/**
+ * Sent on `window` when a fix has run, with `{ action, subject, status }`, so a page can show
+ * the change at once (such as a container that stopped) before its data loads again.
+ */
+export const FIX_DONE_EVENT = "deecure-fix-done";
+export type FixDone = { action: string; subject?: string; status: FixRun["status"] };
+
 /** When to look whether the finding is gone after a fix: about 8.5 s in all at most. */
 export const VERIFY_WAITS_MS = [2500, 2000, 2000, 2000];
 type Phase = { kind: "loading" } | { kind: "error"; message: string } | { kind: "preview" } | { kind: "running" } | { kind: "done"; fixed: boolean | null };
@@ -31,6 +43,14 @@ export function FixDrawer({ action, subject, onClose, onDone }: { action: string
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [results, setResults] = useState<StepResult[]>([]);
+  const [closeSoon, setCloseSoon] = useState(false);
+
+  // A quick fix that worked closes by itself; closing it sooner by hand is fine too.
+  useEffect(() => {
+    if (!closeSoon) return;
+    const timer = setTimeout(onClose, CLOSE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [closeSoon, onClose]);
 
   useEffect(() => {
     getFixPlan(action, subject).then(
@@ -59,6 +79,7 @@ export function FixDrawer({ action, subject, onClose, onDone }: { action: string
         picked.map((s) => s.id),
       );
       setResults(run.steps);
+      window.dispatchEvent(new CustomEvent<FixDone>(FIX_DONE_EVENT, { detail: { action, subject, status: run.status } }));
       // The agent checks again right away. Some checks need a few seconds (after a package
       // install it reads apt again), so look again a few times before saying it is still there.
       let fixed: boolean | null = null;
@@ -72,6 +93,7 @@ export function FixDrawer({ action, subject, onClose, onDone }: { action: string
       }
       setPhase({ kind: "done", fixed });
       onDone?.();
+      if (CLOSES_BY_ITSELF.has(action) && run.status === "succeeded") setCloseSoon(true);
     } catch (e) {
       setPhase({ kind: "error", message: toAppError(e).message });
     } finally {
@@ -162,7 +184,7 @@ export function FixDrawer({ action, subject, onClose, onDone }: { action: string
         <AlertBanner
           tone={results.every((r) => r.ok) ? (phase.fixed === false ? "warn" : "ok") : "crit"}
           title={results.every((r) => r.ok) ? (phase.fixed === false ? "Done, but the problem is still there" : "Done") : "A step failed; later steps did not run"}
-          text={phase.fixed === false ? "DeeCure checked again and the issue remains. See the details on its page." : phase.fixed ? "DeeCure checked again: the issue is gone." : "This change is listed in Activity › DeeCure Actions."}
+          text={phase.fixed === false ? "DeeCure checked again and the issue remains. See the details on its page." : phase.fixed ? "DeeCure checked again: the issue is gone." : closeSoon ? "This closes by itself. The change is listed in Activity › DeeCure Actions." : "This change is listed in Activity › DeeCure Actions."}
         />
       )}
     </Drawer>

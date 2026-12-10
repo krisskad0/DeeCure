@@ -273,6 +273,9 @@ export default function App() {
           onDone={() => {
             void refresh();
             void optimizeChanged(fix.action);
+            // The page shows what changed at once (such as a container that stopped), not at
+            // its next timed reload.
+            window.dispatchEvent(new Event(REFRESH_EVENT));
           }}
         />
       )}

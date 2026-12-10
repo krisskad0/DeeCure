@@ -1143,11 +1143,26 @@ export interface PackagesInfo {
 
 export interface ContainersInfo {
   docker: "running" | "not running" | "no access" | "not installed";
-  containers: { name: string; image: string; status: string; state: string; ports: string[]; cpu?: string; memory?: string; net_io?: string; block_io?: string }[];
-  images: { repository: string; tag: string; size: string; created: string; containers: number }[];
+  /** Docker's system service (docker.service); missing for Docker Desktop, rootless Docker, and the snap. */
+  engine?: { running: boolean; starts: "at_boot" | "on_use" | "off" };
+  containers: { id: string; name: string; image: string; status: string; state: string; ports: string[]; cpu?: string; memory?: string; net_io?: string; block_io?: string; networks?: string[]; volumes?: string[] }[];
+  /** `unique_size`: the space only this image uses, so what removing it frees. */
+  images: { id: string; repository: string; tag: string; size: string; unique_size: string; created: string; containers: number }[];
   volumes: { name: string; size: string; links: number }[];
+  /** `builtin`: Docker's own bridge, host, and none, which Docker never lets anyone remove. */
+  networks?: { id: string; name: string; driver: string; containers: string[]; builtin: boolean }[];
   build_cache?: { size: string; in_use: boolean; last_used: string }[];
   vms: { name: string; engine: string; running: boolean }[];
+}
+
+/** The newest log lines of one container, oldest first. `at` is 0 for a line without a time. */
+export interface ContainerLogs {
+  lines: { at: number; error: boolean; text: string }[];
+}
+
+/** Only reads (docker logs). `id` is the full container ID. */
+export function getContainerLogs(id: string): Promise<ContainerLogs> {
+  return invoke<ContainerLogs>("container_logs", { id });
 }
 
 export interface BackupsInfo {
@@ -1394,6 +1409,14 @@ export const USER_CALLS = [
   "clear_thumbnails",
   "docker_prune_images",
   "docker_prune_build_cache",
+  "start_container",
+  "stop_container",
+  "restart_container",
+  "remove_container",
+  "remove_image",
+  "remove_volume",
+  "remove_network",
+  "docker_prune_networks",
   "set_startup_app",
   "end_process",
   "set_power_profile",

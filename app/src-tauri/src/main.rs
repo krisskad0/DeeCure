@@ -103,6 +103,12 @@ async fn package_detail(name: String) -> Result<Value, AppError> {
     ask(method::PACKAGE_DETAIL, Some(json!({ "name": name }))).await
 }
 
+/// The newest log lines of one Docker container.
+#[tauri::command]
+async fn container_logs(id: String) -> Result<Value, AppError> {
+    ask(method::CONTAINER_LOGS, Some(json!({ "id": id }))).await
+}
+
 /// Points for one metric over a time range (milliseconds since 1970), averaged down
 /// to about `max_points`.
 #[tauri::command]
@@ -478,6 +484,7 @@ fn main() {
             inventory,
             process_detail,
             package_detail,
+            container_logs,
             metrics,
             latest,
             refresh_now,

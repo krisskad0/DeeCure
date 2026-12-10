@@ -55,6 +55,8 @@ pub mod method {
     pub const PROCESS_DETAIL: &str = "process_detail";
     /// One installed package in depth (`PackageDetailParams`), for the Expert package drawer.
     pub const PACKAGE_DETAIL: &str = "package_detail";
+    /// The newest log lines of one Docker container (`ContainerLogsParams`). Only reads.
+    pub const CONTAINER_LOGS: &str = "container_logs";
     /// Returns a fix [`Plan`](crate::fix::Plan). Takes [`FixPlanParams`](super::FixPlanParams). Only reads.
     pub const FIX_PLAN: &str = "fix_plan";
     /// Saves a finished [`FixRun`](crate::fix::FixRun), checks the rules again, and returns
@@ -287,6 +289,14 @@ pub struct ProcessDetailParams {
 pub struct PackageDetailParams {
     /// The package name, such as `htop`.
     pub name: String,
+}
+
+/// Params of the `container_logs` method.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ContainerLogsParams {
+    /// The full container ID: 64 hex characters.
+    pub id: String,
 }
 
 /// Params of the `fix_plan` method.

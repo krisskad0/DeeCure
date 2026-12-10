@@ -286,9 +286,9 @@ async fn candidates(root: &SystemRoot) -> Vec<Candidate> {
             true,
         );
     }
-    // Docker is asked only when its socket exists (the daemon runs). Volumes are never
+    // Docker is asked only when it runs (never woken through its socket). Volumes are never
     // offered: they hold data. Unused images and build cache come back when needed.
-    if root.path("/var/run/docker.sock").exists()
+    if super::containers::docker_up(root).await
         && let Some(df) = command::output(
             "docker",
             &["system", "df", "--format", "{{json .}}"],

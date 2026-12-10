@@ -10,7 +10,10 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use deecure_core::Timestamp;
-use deecure_core::fix::{Call, FixRun, Plan, RunStatus, StepResult, idle_words};
+use deecure_core::fix::{
+    Call, FixRun, Plan, RunStatus, StepResult, idle_words, is_docker_id, is_image_id, is_image_ref,
+    is_volume_name,
+};
 use serde_json::Value;
 use zbus::{OwnedVariant, Variant};
 
@@ -92,6 +95,27 @@ pub fn inverse(call: &Call) -> Option<Call> {
             id: id.clone(),
             enabled: !enabled,
         }),
+        Call::StartContainer { id, name } => Some(Call::StopContainer {
+            id: id.clone(),
+            name: name.clone(),
+        }),
+        Call::StopContainer { id, name } => Some(Call::StartContainer {
+            id: id.clone(),
+            name: name.clone(),
+        }),
+        // Back to how it ran and started before. A start change without `before` has no
+        // exact undo. Without `was_running`, the step changed whether Docker runs.
+        Call::SetDocker {
+            running,
+            start,
+            before,
+            was_running,
+        } => (start.is_none() || before.is_some()).then(|| Call::SetDocker {
+            running: was_running.unwrap_or(!running),
+            start: *before,
+            before: *start,
+            was_running: Some(*running),
+        }),
         _ => None,
     }
 }
@@ -124,6 +148,43 @@ pub async fn run_call(call: &Call) -> Result<(String, Option<Call>), String> {
             .await
             .map(|m| (m, None)),
         Call::DockerPruneBuildCache => program("docker", &["builder", "prune", "--force"])
+            .await
+            .map(|m| (m, None)),
+        Call::StartContainer { id, name }
+        | Call::StopContainer { id, name }
+        | Call::RestartContainer { id, name }
+        | Call::RemoveContainer { id, name } => {
+            if !is_docker_id(id) {
+                return Err("not a Docker container ID".into());
+            }
+            let (verb, done) = match call {
+                Call::StartContainer { .. } => ("start", "started"),
+                Call::StopContainer { .. } => ("stop", "stopped"),
+                Call::RestartContainer { .. } => ("restart", "restarted"),
+                _ => ("rm", "removed"),
+            };
+            program("docker", &[verb, id])
+                .await
+                .map(|_| (format!("{name} {done}"), inverse(call)))
+        }
+        Call::RemoveImage { id, tag } => remove_image(id, tag.as_deref()).await.map(|m| (m, None)),
+        Call::RemoveVolume { name } => {
+            if !is_volume_name(name) {
+                return Err("not a Docker volume name".into());
+            }
+            program("docker", &["volume", "rm", name])
+                .await
+                .map(|_| (format!("Volume {name} removed"), None))
+        }
+        Call::RemoveNetwork { id, name } => {
+            if !is_docker_id(id) {
+                return Err("not a Docker network ID".into());
+            }
+            program("docker", &["network", "rm", id])
+                .await
+                .map(|_| (format!("Network {name} removed"), None))
+        }
+        Call::DockerPruneNetworks => program("docker", &["network", "prune", "--force"])
             .await
             .map(|m| (m, None)),
         Call::SetStartupApp { id, enabled } => {
@@ -159,6 +220,31 @@ pub async fn run_call(call: &Call) -> Result<(String, Option<Call>), String> {
         }
         _ => Err("not a user-level call".into()),
     }
+}
+
+/// `docker rmi`, never with `--force`. With a name, the name must still point at this image
+/// ID, so a name moved to another image in the meantime is left alone.
+async fn remove_image(id: &str, tag: Option<&str>) -> Result<String, String> {
+    if !is_image_id(id) {
+        return Err("not a Docker image ID".into());
+    }
+    let Some(tag) = tag else {
+        return program("docker", &["rmi", id])
+            .await
+            .map(|_| "Image removed".to_owned());
+    };
+    if !is_image_ref(tag) {
+        return Err("not a Docker image name".into());
+    }
+    let now = program("docker", &["image", "inspect", "--format", "{{.Id}}", tag]).await?;
+    if now.trim() != id {
+        return Err(format!(
+            "{tag} now names another image, so nothing was removed"
+        ));
+    }
+    program("docker", &["rmi", tag])
+        .await
+        .map(|_| format!("{tag} removed"))
 }
 
 /// fwupd's device IDs are SHA-1 hashes: 40 lowercase hex characters, so never an option.
@@ -775,6 +861,7 @@ fn helper_error(e: &zbus::Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use deecure_core::fix::DockerStart;
 
     #[test]
     fn the_desktop_session_is_never_ended() {
@@ -838,6 +925,144 @@ mod tests {
             Some(Call::SetFirewall { on: false })
         );
         assert_eq!(inverse(&Call::CleanAptCache), None);
+        let (id, name) = ("b".repeat(64), "pg".to_owned());
+        assert_eq!(
+            inverse(&Call::StopContainer {
+                id: id.clone(),
+                name: name.clone()
+            }),
+            Some(Call::StartContainer {
+                id: id.clone(),
+                name: name.clone()
+            })
+        );
+        assert_eq!(
+            inverse(&Call::RestartContainer {
+                id: id.clone(),
+                name: name.clone()
+            }),
+            None
+        );
+        assert_eq!(inverse(&Call::RemoveContainer { id, name }), None);
+        assert_eq!(
+            inverse(&Call::SetDocker {
+                running: false,
+                start: Some(DockerStart::Off),
+                before: Some(DockerStart::OnUse),
+                was_running: Some(true),
+            }),
+            Some(Call::SetDocker {
+                running: true,
+                start: Some(DockerStart::OnUse),
+                before: Some(DockerStart::Off),
+                was_running: Some(false),
+            })
+        );
+        // "Do not start by itself" while Docker was already stopped: the undo keeps it stopped.
+        assert_eq!(
+            inverse(&Call::SetDocker {
+                running: false,
+                start: Some(DockerStart::Off),
+                before: Some(DockerStart::AtBoot),
+                was_running: Some(false),
+            }),
+            Some(Call::SetDocker {
+                running: false,
+                start: Some(DockerStart::AtBoot),
+                before: Some(DockerStart::Off),
+                was_running: Some(false),
+            })
+        );
+        // "Start at boot" while Docker already ran: the undo keeps it running.
+        assert_eq!(
+            inverse(&Call::SetDocker {
+                running: true,
+                start: Some(DockerStart::AtBoot),
+                before: Some(DockerStart::Off),
+                was_running: Some(true),
+            }),
+            Some(Call::SetDocker {
+                running: true,
+                start: Some(DockerStart::Off),
+                before: Some(DockerStart::AtBoot),
+                was_running: Some(true),
+            })
+        );
+        assert_eq!(
+            inverse(&Call::SetDocker {
+                running: true,
+                start: None,
+                before: None,
+                was_running: None,
+            }),
+            Some(Call::SetDocker {
+                running: false,
+                start: None,
+                before: None,
+                was_running: Some(true),
+            })
+        );
+        assert_eq!(
+            inverse(&Call::SetDocker {
+                running: true,
+                start: Some(DockerStart::AtBoot),
+                before: None,
+                was_running: None,
+            }),
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn image_volume_and_network_calls_check_their_input_first() {
+        let image = format!("sha256:{}", "c".repeat(64));
+        let refused = [
+            (
+                Call::RemoveImage {
+                    id: "postgres".into(),
+                    tag: None,
+                },
+                "not a Docker image ID",
+            ),
+            (
+                Call::RemoveImage {
+                    id: image,
+                    tag: Some("--force".into()),
+                },
+                "not a Docker image name",
+            ),
+            (
+                Call::RemoveVolume {
+                    name: "../etc".into(),
+                },
+                "not a Docker volume name",
+            ),
+            (
+                Call::RemoveNetwork {
+                    id: "bridge".into(),
+                    name: "bridge".into(),
+                },
+                "not a Docker network ID",
+            ),
+        ];
+        for (call, why) in refused {
+            assert_eq!(run_call(&call).await.unwrap_err(), why, "{call:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_container_call_needs_a_full_id() {
+        for id in ["pg", "-a", "--all"] {
+            let call = Call::RemoveContainer {
+                id: id.into(),
+                name: "pg".into(),
+            };
+            assert_eq!(
+                run_call(&call).await.unwrap_err(),
+                "not a Docker container ID",
+                "{id}"
+            );
+        }
     }
 
     #[test]

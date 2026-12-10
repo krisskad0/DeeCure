@@ -2,7 +2,8 @@
 
 //! Docker containers with a port open to every network (`containers.exposed`), and those
 //! ports (`containers.published_port`): the ufw firewall does not filter them.
-//! Asked only when Docker is installed and running; without Docker nothing is exposed.
+//! Asked only when Docker is installed and running ([`docker_up`](crate::inventory::containers::docker_up));
+//! without Docker nothing is exposed.
 
 use std::collections::BTreeSet;
 use std::io;
@@ -56,9 +57,7 @@ impl Containers {
     /// Asks Docker for running containers. A user who may not talk to Docker gets an
     /// error (and no value), not a "nothing exposed" that might be wrong.
     pub async fn collect(&mut self, root: &SystemRoot, now: Timestamp) -> io::Result<Sample> {
-        let installed = root.path("/usr/bin/docker").exists();
-        let running = root.path("/var/run/docker.sock").exists();
-        let ports = if !installed || !running {
+        let ports = if !crate::inventory::containers::docker_up(root).await {
             String::new()
         } else {
             command::output("docker", &["ps", "--format", "{{.Ports}}"], LIMIT)

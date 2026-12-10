@@ -16,18 +16,22 @@ Many of these details show only in the **Expert** view. Switch the view at the t
 
 **Fix it with DeeCure:**
 
-1. In **Containers & VMs › Images and Volumes**, click **Prune unused…** for the images, or **Remove unused…** for the build cache. **Optimize** also offers them when they free real space.
-2. DeeCure shows the exact `docker` command and the space it frees before it runs.
+1. To clean everything at once, click **Clean up Docker…** in **Containers & VMs › Containers**. It removes stopped containers, unused images, the build cache, and unused networks. You tick each part first. Unused volumes are listed too, but they are not ticked, because they can hold data.
+2. To remove one thing, click an image or a volume in **Containers & VMs › Images and Volumes**, then click **Remove image…** or **Remove volume…**. DeeCure offers this only when no container uses it.
+3. You can also click **Prune unused…** for the images, or **Remove unused…** for the build cache. **Optimize** also offers them when they free real space.
+4. DeeCure shows the exact `docker` command and the space it frees before it runs.
 
 **By hand:**
 
 ```bash
 docker system df
+docker container prune
 docker builder prune
 docker image prune -a
+docker network prune
 ```
 
-**Limits:** removed images are not kept. You download or build them again when you need them.
+**Limits:** removed images are not kept. You download or build them again when you need them. A removed volume loses its data for good.
 
 ## VS Code: "System limit for number of file watchers reached" on Ubuntu
 
@@ -49,15 +53,42 @@ sudo sysctl --system
 
 ## A Docker container always uses high CPU
 
-**Signs:** the fan runs and the laptop is slow while you develop, and a container is the cause.
+**Signs:** the fan runs and the laptop is slow while you develop, and a container is the cause. It can happen even when you do not use the container at all.
 
-**Find it in DeeCure:** **Containers & VMs › Containers** shows the CPU, memory, disk, and network use of each running container.
+**Why it happens:** a container keeps running after you stop working with it. Common causes are a dev server or file watcher that polls for changes, a health check that runs every few seconds, a database doing background work, or a program stuck in a loop that keeps crashing and restarting.
 
-**Fix it with DeeCure:** stop or fix the container that uses the CPU (a loop, a watcher, or a busy database).
+**Find it in DeeCure:**
 
-**By hand:** `docker stats --no-stream`
+- **Containers & VMs › Containers** shows the CPU, memory, disk, and network use of each running container. A container with a high CPU number while you are not using it is the one to check.
+- **Processes › Top Consumers** shows the same work from the computer's side, so you can compare it with your other apps.
+- **Performance › CPU** shows the CPU use over time, so you can see whether it is busy all day or only now.
+
+**Fix it with DeeCure:**
+
+1. In **Containers & VMs › Containers**, click the busy container.
+2. Read its newest log lines in the drawer. They often show the loop or the error.
+3. Click **Stop…** or **Restart…**. DeeCure shows the `docker` command first. You can start it again with **Undo** in **Activity**.
+4. If you do not need Docker today, click **Stop Docker…** in the **Docker** bar. It stops every container at once.
+
+**By hand:** `docker stats --no-stream`, then `docker logs --tail 200 NAME` and `docker stop NAME`.
 
 **Limits:** DeeCure shows the CPU per container, but it does not yet warn when a container stays busy for a long time.
+
+## Docker uses memory and battery when I do not use it
+
+**Signs:** Docker runs all day, even on days you do not develop.
+
+**Find it in DeeCure:** the **Docker** bar in **Containers & VMs › Containers** says whether Docker is running, and whether it starts at boot, starts when a program uses it, or does not start by itself.
+
+**Fix it with DeeCure:**
+
+1. Click **Stop Docker…** to stop it now. It stays stopped until you start it, or until the next restart if it starts by itself.
+2. Click **Turn off…** so it does not start by itself. Click **Turn on…** or **Start Docker…** when you need it again.
+3. DeeCure asks for your password, because this changes a system service. You can undo it in **Activity**.
+
+**By hand:** `sudo systemctl stop docker.service docker.socket` and `sudo systemctl disable docker.service docker.socket`.
+
+**Limits:** these buttons work for Docker installed as a system service. Docker Desktop, rootless Docker, and the snap do not show them.
 
 ## A Docker container is open to the internet
 

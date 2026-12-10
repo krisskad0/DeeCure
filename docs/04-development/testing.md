@@ -24,6 +24,7 @@
 | Package build and lintian | `make deb` | Every push | ✅ |
 | Install, use, purge in a clean container | `make deb-test` | Every push | ✅ |
 | Root helper with real D-Bus and polkit | `make helper-test` | Every push | ✅ |
+| Docker start, stop, start modes, and each undo through the helper, with systemd running (stand-in `docker.service` and `docker.socket`) | `make docker-systemd-test` | When the helper's Docker call changes | ✅ |
 | Install script against a signed test repository | `make install-test` | Before a release | ✅ |
 | Before tagging: the upgrade from the newest release, and every page with real data, at once | `make release-check` | Before a release | ✅ |
 | In-app and automatic updates, the repair of a half-done update, and the helper's sandbox, with systemd running (D-Bus, polkit, `deecure-update.service`; Docker's `policy-rc.d` removed as on a desktop) | `make update-systemd-test` (part of `make after-release-test`) | After each release | ✅ Passed 0.1.0-alpha.7 to 0.1.0-alpha.10 on 2026-11-04 (after the `install.sh` fix), and reproduced the alpha.6 to alpha.7 failure |

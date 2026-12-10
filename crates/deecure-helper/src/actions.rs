@@ -6,7 +6,7 @@
 //! Review rules (docs/02-architecture/security-model.md): no shell, fixed programs with
 //! fixed arguments, every input checked against a strict pattern and the live system.
 
-use deecure_core::fix::Call;
+use deecure_core::fix::{Call, DockerStart};
 
 /// One program to run, with its arguments. Never a shell.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -336,6 +336,43 @@ pub fn prepare(call: &Call, sys: &dyn Probe) -> Result<Vec<Command>, String> {
                 args: vec![verb.into(), "--now".into(), "--".into(), unit.clone()],
             }])
         }
+        Call::SetDocker { running, start, .. } => {
+            if !sys.unit_loaded("docker.service") {
+                return Err("Docker's service is not on this computer".into());
+            }
+            let socket = sys.unit_loaded("docker.socket");
+            // The socket too: left on, the next `docker` command would start Docker again.
+            let units: &[&str] = if socket {
+                &["docker.socket", "docker.service"]
+            } else {
+                &["docker.service"]
+            };
+            let systemctl = |verb: &str, units: &[&str]| Command {
+                program: SYSTEMCTL,
+                args: [verb, "--"]
+                    .iter()
+                    .chain(units)
+                    .map(|a| (*a).to_owned())
+                    .collect(),
+            };
+            // Any start mode goes with either running state: an undo may need "at boot" but
+            // stopped, or "never" but running.
+            let mut steps = Vec::new();
+            match start {
+                Some(DockerStart::OnUse) if !socket => {
+                    return Err("Docker has no socket unit, so it cannot start when used".into());
+                }
+                Some(DockerStart::AtBoot) => steps.push(systemctl("enable", units)),
+                Some(DockerStart::Off) => steps.push(systemctl("disable", units)),
+                Some(DockerStart::OnUse) => {
+                    steps.push(systemctl("disable", &["docker.service"]));
+                    steps.push(systemctl("enable", &["docker.socket"]));
+                }
+                None => {}
+            }
+            steps.push(systemctl(if *running { "start" } else { "stop" }, units));
+            Ok(steps)
+        }
         Call::RemoveKernels { versions } => {
             if versions.is_empty() || versions.len() > 20 || !versions.iter().all(|v| is_kernel(v))
             {
@@ -536,6 +573,8 @@ mod tests {
                 "dbus.service",
                 "bluetooth.service",
                 "fstrim.timer",
+                "docker.service",
+                "docker.socket",
             ]
             .contains(&unit)
         }
@@ -589,6 +628,52 @@ mod tests {
             })
             .unwrap(),
             ["/usr/bin/systemctl", "restart", "--", "cups.service"]
+        );
+        let docker = |running, start| {
+            args(Call::SetDocker {
+                running,
+                start,
+                before: None,
+                was_running: None,
+            })
+        };
+        let sc = "/usr/bin/systemctl";
+        let both = ["--", "docker.socket", "docker.service"];
+        let line = |verb: &str, units: &[&str]| -> Vec<String> {
+            [sc, verb]
+                .iter()
+                .chain(units)
+                .map(|a| (*a).to_owned())
+                .collect()
+        };
+        assert_eq!(docker(false, None).unwrap(), line("stop", &both));
+        assert_eq!(docker(true, None).unwrap(), line("start", &both));
+        assert_eq!(
+            docker(false, Some(DockerStart::Off)).unwrap(),
+            [line("disable", &both), line("stop", &both)].concat()
+        );
+        assert_eq!(
+            docker(true, Some(DockerStart::AtBoot)).unwrap(),
+            [line("enable", &both), line("start", &both)].concat()
+        );
+        // Started when used: the service off at boot, the socket on.
+        assert_eq!(
+            docker(true, Some(DockerStart::OnUse)).unwrap(),
+            [
+                line("disable", &["--", "docker.service"]),
+                line("enable", &["--", "docker.socket"]),
+                line("start", &both)
+            ]
+            .concat()
+        );
+        // An undo may need "never" while running, or "at boot" while stopped.
+        assert_eq!(
+            docker(true, Some(DockerStart::Off)).unwrap(),
+            [line("disable", &both), line("start", &both)].concat()
+        );
+        assert_eq!(
+            docker(false, Some(DockerStart::AtBoot)).unwrap(),
+            [line("enable", &both), line("stop", &both)].concat()
         );
         assert_eq!(
             args(Call::RemoveSnapRevision {
@@ -698,6 +783,16 @@ mod tests {
         let steps = r(Call::SetFirewall { on: true }).unwrap();
         assert_eq!(steps[0].args, ["allow", "OpenSSH"]);
         assert_eq!(steps[1].args, ["--force", "enable"]);
+        // No Docker service here: nothing to start or stop.
+        assert!(
+            r(Call::SetDocker {
+                running: true,
+                start: None,
+                before: None,
+                was_running: None,
+            })
+            .is_err()
+        );
         // Upgrades never remove other packages and keep the user's settings files.
         let up = r(Call::UpgradePackages {
             packages: vec!["sudo".into()],
