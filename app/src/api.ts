@@ -954,6 +954,16 @@ export function getUpdateStatus(): Promise<UpdateStatus> {
   return invoke<UpdateStatus>("update_status");
 }
 
+/** True when an update replaced the program this window runs, so a restart opens the new version. */
+export function appReplaced(): Promise<boolean> {
+  return invoke<boolean>("app_replaced");
+}
+
+/** Opens the new version and closes this window (only after an update replaced the program). */
+export function restartApp(): Promise<void> {
+  return invoke<void>("restart_app");
+}
+
 export function setUpdateSettings(settings: UpdateSettings): Promise<UpdateStatus> {
   return invoke<UpdateStatus>("set_update_settings", { settings });
 }

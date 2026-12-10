@@ -5,6 +5,7 @@
 //! The UI never talks to the agent directly. It calls the commands below, and
 //! they talk to the agent over its private socket (`docs/02-architecture/ipc-protocol.md`).
 
+mod relaunch;
 mod tray;
 
 use std::path::PathBuf;
@@ -513,7 +514,9 @@ fn main() {
             helper_status,
             helper_read,
             tray::tray_state,
-            tray::set_tray
+            tray::set_tray,
+            relaunch::app_replaced,
+            relaunch::restart_app
         ])
         .run(tauri::generate_context!());
     if let Err(e) = result {

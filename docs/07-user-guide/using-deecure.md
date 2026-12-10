@@ -137,7 +137,7 @@ In **Power › Sleep**: stop a device waking the computer, and let devices save 
 - **Install updates:** **Ask me first** (the default): when a new version is out, you get one notification, and **Install** shows the steps and asks for your password. **Automatically:** a small timer installs new versions by itself, not on a metered connection; setting it up asks for your password once.
 - **Check now** looks right away.
 
-After an update, open DeeCure again. You get a notification that it was updated. Before anything is installed, every package is checked against the release's checksums and its own name and version, and only a newer version is accepted.
+After an update, an open DeeCure window says "DeeCure was updated. Opening the new version..." and opens the new version by itself, on the same page. It waits while a fix is still open. You also get a notification that it was updated. Before anything is installed, every package is checked against the release's checksums and its own name and version, and only a newer version is accepted.
 
 ## 11. Settings worth knowing
 

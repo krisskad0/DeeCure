@@ -21,7 +21,8 @@ export const useFix = () => useContext(FixContext);
 const UNDO: Record<string, [Parameters<typeof StatusBadge>[0]["variant"], string]> = { full: ["ok", "Reversible"], regenerates: ["info", "Regenerates"], none: ["warn", "Irreversible"] };
 
 /** Quick fixes whose drawer closes by itself shortly after they worked: nothing more to read. */
-export const CLOSES_BY_ITSELF = new Set(["containers.start", "containers.stop", "containers.restart"]);
+// An installed update closes too, so the new version can open by itself.
+export const CLOSES_BY_ITSELF = new Set(["containers.start", "containers.stop", "containers.restart", "system.update_deecure"]);
 /** How long "Done" stays before such a drawer closes: long enough to see the tick. */
 export const CLOSE_AFTER_MS = 500;
 

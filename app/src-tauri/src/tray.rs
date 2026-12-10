@@ -246,6 +246,13 @@ pub mod instance {
         }
     }
 
+    /// Frees the socket name so a new copy (after an update) does not find this one.
+    pub fn release() {
+        if let Some(path) = socket_path() {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+
     /// Listens for later starts and shows the window when one asks.
     pub fn listen(app: AppHandle) {
         let Some(path) = socket_path() else { return };
