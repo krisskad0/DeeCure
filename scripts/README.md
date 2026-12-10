@@ -5,6 +5,7 @@ Developer scripts. Run each script with `--help`, or without arguments, to see h
 | Script | What it does |
 | --- | --- |
 | `gen-ui.py` | Generate the app's icon set and page list from the UI spec (`--check` in CI) |
+| `gen-site-docs.py` | Build the website's documentation pages from the user guide (`OUT` to write them, `--check` in CI fails on a broken link) |
 | `gen-deep-look.py` | Draw the README's top animation, "What DeeCure does" in four steps, as light and dark portrait animated SVGs (also good to record as a video) (`--check` says if they are out of date) |
 | `dev-agent-units.sh` | Install or remove systemd user units that run the agent from your debug build |
 | `capture-fixture.py` | Save this machine's data as a test fixture, with private data removed |

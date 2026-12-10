@@ -46,6 +46,10 @@ jobs:
           else
             echo "code=false" >> "$GITHUB_OUTPUT"; echo "Only docs changed: the heavy jobs are skipped."
           fi
+      # Cheap, so it runs for docs-only changes too: the website's documentation pages are
+      # built from the user guide, and a broken link or anchor there fails here.
+      - name: The documentation pages build, with no broken links
+        run: python3 scripts/gen-site-docs.py --check
 
   rust:
     name: Lint and test

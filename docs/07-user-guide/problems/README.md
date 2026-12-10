@@ -24,6 +24,7 @@ For Ubuntu 24.04 LTS and 26.04 LTS, on desktops, laptops, and servers.
 | [The disk is filling up fast](02-disk-space.md#ubuntu-disk-filling-up-fast-when-will-it-be-full) | Finds and fixes |
 | [The computer is slow](03-slow-or-frozen.md#why-is-my-ubuntu-computer-so-slow) | Finds and fixes |
 | [One app uses 100% CPU](03-slow-or-frozen.md#one-app-uses-100-cpu-on-ubuntu) | Finds and fixes |
+| [One CPU core is always busy](03-slow-or-frozen.md#one-cpu-core-is-always-busy-on-ubuntu) | Shows |
 | [Ubuntu takes too long to start](03-slow-or-frozen.md#ubuntu-takes-too-long-to-start) | Finds and fixes |
 | [The fan is loud even when idle](04-heat-and-fans.md#ubuntu-laptop-fan-is-loud-even-when-idle) | Finds and fixes |
 | [Security updates are waiting](05-updates-and-apt.md#security-updates-are-waiting-on-ubuntu) | Finds and fixes |
@@ -54,6 +55,7 @@ For Ubuntu 24.04 LTS and 26.04 LTS, on desktops, laptops, and servers.
 | [A service failed](08-services-jobs-and-time.md#a-service-failed-on-ubuntu) | Finds and fixes |
 | [A service keeps restarting](08-services-jobs-and-time.md#a-service-keeps-restarting-on-ubuntu) | Warns, with a restart button |
 | [A cron job or timer did not run](08-services-jobs-and-time.md#a-cron-job-or-timer-did-not-run-on-ubuntu) | Finds and fixes |
+| [A cron job or timer I do not know keeps running](08-services-jobs-and-time.md#a-cron-job-or-timer-i-do-not-know-keeps-running-on-ubuntu) | Shows |
 | [The clock is wrong, or time sync is off](08-services-jobs-and-time.md#ubuntu-clock-is-wrong-or-time-sync-is-off) | Warns |
 | [The printer is stuck](08-services-jobs-and-time.md#ubuntu-printer-is-stuck-or-not-printing) | Shows, with a restart for the print service |
 

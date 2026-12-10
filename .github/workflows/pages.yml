@@ -1,12 +1,13 @@
-# Publishes the landing page (site/) and the screenshots to the gh-pages branch, which GitHub
-# Pages serves at https://krisskad0.github.io/DeeCure/. The APT repository lives in apt/ on the
-# same branch (release.yml) and is never touched here.
+# Publishes the landing page (site/), the documentation pages built from the user guide, and
+# the screenshots to the gh-pages branch, which GitHub Pages serves at
+# https://krisskad0.github.io/DeeCure/. The APT repository lives in apt/ on the same branch
+# (release.yml) and is never touched here.
 name: Pages
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/07-user-guide/images/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "docs/07-user-guide/**", "crates/deecure-core/src/fix.rs", "scripts/gen-site-docs.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -41,6 +42,8 @@ jobs:
           rm -f pages/.gitignore
           mkdir -p pages/assets/screens
           cp docs/07-user-guide/images/*.png pages/assets/screens/
+          # The documentation pages, built from the user guide (and the sitemap with them).
+          python3 scripts/gen-site-docs.py pages
           # Serve the files as they are (no Jekyll).
           touch pages/.nojekyll
           cd pages
