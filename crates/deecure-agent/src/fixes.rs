@@ -827,6 +827,7 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
                             running: true,
                             start: None,
                             before: None,
+                            was_running: None,
                         },
                     )
                 }
@@ -842,6 +843,7 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
                             running: true,
                             start: Some(DockerStart::AtBoot),
                             before: Some(engine.starts),
+                            was_running: Some(engine.running),
                         },
                     )
                 }
@@ -875,6 +877,7 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
                                 running: false,
                                 start: Some(DockerStart::Off),
                                 before: Some(engine.starts),
+                                was_running: Some(engine.running),
                             },
                         )
                     } else {
@@ -886,6 +889,7 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
                                 running: false,
                                 start: None,
                                 before: None,
+                                was_running: None,
                             },
                         )
                     }

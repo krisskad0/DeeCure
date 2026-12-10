@@ -958,6 +958,7 @@ mod tests {
                 running: false,
                 start: None,
                 before: None,
+                was_running: None,
             },
             Call::SetBatteryAction {
                 action: "PowerOff".into(),

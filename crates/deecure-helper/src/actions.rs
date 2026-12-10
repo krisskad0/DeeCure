@@ -355,14 +355,10 @@ pub fn prepare(call: &Call, sys: &dyn Probe) -> Result<Vec<Command>, String> {
                     .map(|a| (*a).to_owned())
                     .collect(),
             };
+            // Any start mode goes with either running state: an undo may need "at boot" but
+            // stopped, or "never" but running.
             let mut steps = Vec::new();
             match start {
-                Some(DockerStart::AtBoot) if !running => {
-                    return Err("Docker that starts at boot must be running".into());
-                }
-                Some(DockerStart::Off) if *running => {
-                    return Err("Docker that never starts by itself must be stopped".into());
-                }
                 Some(DockerStart::OnUse) if !socket => {
                     return Err("Docker has no socket unit, so it cannot start when used".into());
                 }
@@ -638,6 +634,7 @@ mod tests {
                 running,
                 start,
                 before: None,
+                was_running: None,
             })
         };
         let sc = "/usr/bin/systemctl";
@@ -669,8 +666,15 @@ mod tests {
             ]
             .concat()
         );
-        assert!(docker(true, Some(DockerStart::Off)).is_err());
-        assert!(docker(false, Some(DockerStart::AtBoot)).is_err());
+        // An undo may need "never" while running, or "at boot" while stopped.
+        assert_eq!(
+            docker(true, Some(DockerStart::Off)).unwrap(),
+            [line("disable", &both), line("start", &both)].concat()
+        );
+        assert_eq!(
+            docker(false, Some(DockerStart::AtBoot)).unwrap(),
+            [line("enable", &both), line("stop", &both)].concat()
+        );
         assert_eq!(
             args(Call::RemoveSnapRevision {
                 name: "firefox".into(),
@@ -785,6 +789,7 @@ mod tests {
                 running: true,
                 start: None,
                 before: None,
+                was_running: None,
             })
             .is_err()
         );

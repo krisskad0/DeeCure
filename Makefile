@@ -7,7 +7,7 @@ CARGO ?= cargo
 NEWEST = $(patsubst v%,%,$(shell git describe --tags --abbrev=0))
 PREVIOUS = $(patsubst v%,%,$(shell git -c versionsort.suffix=- tag --sort=-v:refname | sed -n 2p))
 
-.PHONY: help build test lint fmt agent status app web ui-real perf db-size deb deb-test helper-test upgrade-test install-test clean-install-test update-systemd-test release-check after-release-test clean
+.PHONY: help build test lint fmt agent status app web ui-real perf db-size deb deb-test helper-test docker-systemd-test upgrade-test install-test clean-install-test update-systemd-test release-check after-release-test clean
 
 help: ## List the available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  make %-8s %s\n", $$1, $$2}'
@@ -54,6 +54,9 @@ deb-test: deb ## Install, use, and purge the .deb in a clean Ubuntu 24.04 contai
 
 helper-test: deb ## Test the admin helper with real D-Bus and polkit in a clean Ubuntu 24.04 container (needs Docker)
 	docker run --rm -v "$(CURDIR):/src:ro" ubuntu:24.04 sh -c '/src/scripts/test-helper.sh --throwaway /src/target/deb/deecure_*.deb'
+
+docker-systemd-test: deb ## Test the helper's Docker start and stop (set_docker) and its undo with real systemd, D-Bus, and polkit, in a throwaway container (needs Docker)
+	scripts/systemd-container.sh ubuntu:24.04 scripts/test-docker-systemd.sh --throwaway '/src/target/deb/deecure_*.deb'
 
 upgrade-test: deb ## Upgrade from the newest published release to target/deb/ as the in-app updater does, in a clean container (needs Docker and the network)
 	docker run --rm -v "$(CURDIR):/src:ro" ubuntu:24.04 bash -c '/src/scripts/test-upgrade.sh --throwaway $(NEWEST) /src/target/deb/deecure_*.deb /src/target/deb/deecure-desktop_*.deb'

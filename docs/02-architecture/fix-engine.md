@@ -50,7 +50,7 @@ The Containers & VMs page starts these fixes; `deecure fix` runs them too.
 | `containers.remove_volume` | `docker volume rm`, only when no container uses it, running or not | None: its data is gone |
 | `containers.remove_network` | `docker network rm`, only for a network no container uses; Docker's own `bridge`, `host`, and `none` are refused | None |
 | `containers.clean_up` | Stopped containers (one step each), `docker image prune --all`, `docker builder prune`, `docker network prune`, and each unused volume (one step each, never ticked) | As each part |
-| `containers.start_docker`, `containers.stop_docker` | Admin: `systemctl start` or `stop` for `docker.socket` and `docker.service`; with `boot`, also `enable` or `disable` | Full: back to how it ran and when it started before |
+| `containers.start_docker`, `containers.stop_docker` | Admin: `systemctl start` or `stop` for `docker.socket` and `docker.service`; with `boot`, also `enable` or `disable` | Full: back to how it ran and when it started before. A start mode change records whether Docker ran (`was_running`), so its undo does not start or stop Docker by mistake |
 
 - **IDs, not names:** container, image, and network steps carry Docker's full ID, checked again before the command runs, so a new container with an old name is never hit.
 - **Docker that starts by itself:** Docker starts at boot (`docker.service` enabled), when a program first uses it (only `docker.socket` enabled), or never. The step stores the mode it changes from, so the undo puts back exactly that mode.

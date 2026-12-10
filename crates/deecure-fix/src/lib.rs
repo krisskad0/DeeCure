@@ -104,15 +104,17 @@ pub fn inverse(call: &Call) -> Option<Call> {
             name: name.clone(),
         }),
         // Back to how it ran and started before. A start change without `before` has no
-        // exact undo.
+        // exact undo. Without `was_running`, the step changed whether Docker runs.
         Call::SetDocker {
             running,
             start,
             before,
+            was_running,
         } => (start.is_none() || before.is_some()).then(|| Call::SetDocker {
-            running: !running,
+            running: was_running.unwrap_or(!running),
             start: *before,
             before: *start,
+            was_running: Some(*running),
         }),
         _ => None,
     }
@@ -947,11 +949,43 @@ mod tests {
                 running: false,
                 start: Some(DockerStart::Off),
                 before: Some(DockerStart::OnUse),
+                was_running: Some(true),
             }),
             Some(Call::SetDocker {
                 running: true,
                 start: Some(DockerStart::OnUse),
                 before: Some(DockerStart::Off),
+                was_running: Some(false),
+            })
+        );
+        // "Do not start by itself" while Docker was already stopped: the undo keeps it stopped.
+        assert_eq!(
+            inverse(&Call::SetDocker {
+                running: false,
+                start: Some(DockerStart::Off),
+                before: Some(DockerStart::AtBoot),
+                was_running: Some(false),
+            }),
+            Some(Call::SetDocker {
+                running: false,
+                start: Some(DockerStart::AtBoot),
+                before: Some(DockerStart::Off),
+                was_running: Some(false),
+            })
+        );
+        // "Start at boot" while Docker already ran: the undo keeps it running.
+        assert_eq!(
+            inverse(&Call::SetDocker {
+                running: true,
+                start: Some(DockerStart::AtBoot),
+                before: Some(DockerStart::Off),
+                was_running: Some(true),
+            }),
+            Some(Call::SetDocker {
+                running: true,
+                start: Some(DockerStart::Off),
+                before: Some(DockerStart::AtBoot),
+                was_running: Some(true),
             })
         );
         assert_eq!(
@@ -959,11 +993,13 @@ mod tests {
                 running: true,
                 start: None,
                 before: None,
+                was_running: None,
             }),
             Some(Call::SetDocker {
                 running: false,
                 start: None,
                 before: None,
+                was_running: Some(true),
             })
         );
         assert_eq!(
@@ -971,6 +1007,7 @@ mod tests {
                 running: true,
                 start: Some(DockerStart::AtBoot),
                 before: None,
+                was_running: None,
             }),
             None
         );

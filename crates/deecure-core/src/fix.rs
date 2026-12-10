@@ -455,14 +455,17 @@ pub enum Call {
     SetDocker {
         /// Running after this step.
         running: bool,
-        /// When Docker starts by itself from now on; `None` leaves it as it is. `AtBoot`
-        /// needs `running`, and `Off` needs it stopped.
+        /// When Docker starts by itself from now on; `None` leaves it as it is.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         start: Option<DockerStart>,
         /// How it started before, so the undo puts back exactly that. The helper does not
         /// use it.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         before: Option<DockerStart>,
+        /// Whether it ran before, when this step may not change that (a start mode change);
+        /// `None` means it was the other way. The helper does not use it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        was_running: Option<bool>,
     },
     /// `apt-get purge` for old kernel packages (never the running one or the newest).
     RemoveKernels {
@@ -871,6 +874,7 @@ mod tests {
             running: false,
             start: None,
             before: None,
+            was_running: None,
         };
         assert!(docker.admin());
         assert_eq!(
@@ -882,9 +886,10 @@ mod tests {
                 running: false,
                 start: Some(DockerStart::Off),
                 before: Some(DockerStart::OnUse),
+                was_running: Some(true),
             })
             .unwrap(),
-            json!({"op": "set_docker", "running": false, "start": "off", "before": "on_use"})
+            json!({"op": "set_docker", "running": false, "start": "off", "before": "on_use", "was_running": true})
         );
         assert!(is_docker_id(&id));
         for bad in [
