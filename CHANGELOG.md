@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - DeeCure no longer starts Docker by itself: it reads Docker only while Docker's service runs, so a Docker that starts when used stays off. Reading Docker is faster (about 2.8 s to 1.9 s here).
 
+### Security
+
+- `serde_json` 1.0.157 ([RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649), [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650), [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659)): very deeply nested JSON could overflow the stack, a raw JSON value read from a map skipped its check, and one error message could be broken text. The admin helper reads JSON from local programs, so a crafted message could have crashed it (no code could run, and no data was at risk). Also `serde` 1.0.230 and `pin-project-lite` 0.2.19, because the versions before were withdrawn by their authors.
+
 ## [0.1.0-alpha.13] - 2026-11-23
 
 ### Fixed
