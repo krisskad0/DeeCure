@@ -53,15 +53,22 @@ sudo sysctl --system
 
 ## A Docker container always uses high CPU
 
-**Signs:** the fan runs and the laptop is slow while you develop, and a container is the cause.
+**Signs:** the fan runs and the laptop is slow while you develop, and a container is the cause. It can happen even when you do not use the container at all.
 
-**Find it in DeeCure:** **Containers & VMs › Containers** shows the CPU, memory, disk, and network use of each running container.
+**Why it happens:** a container keeps running after you stop working with it. Common causes are a dev server or file watcher that polls for changes, a health check that runs every few seconds, a database doing background work, or a program stuck in a loop that keeps crashing and restarting.
+
+**Find it in DeeCure:**
+
+- **Containers & VMs › Containers** shows the CPU, memory, disk, and network use of each running container. A container with a high CPU number while you are not using it is the one to check.
+- **Processes › Top Consumers** shows the same work from the computer's side, so you can compare it with your other apps.
+- **Performance › CPU** shows the CPU use over time, so you can see whether it is busy all day or only now.
 
 **Fix it with DeeCure:**
 
 1. In **Containers & VMs › Containers**, click the busy container.
 2. Read its newest log lines in the drawer. They often show the loop or the error.
 3. Click **Stop…** or **Restart…**. DeeCure shows the `docker` command first. You can start it again with **Undo** in **Activity**.
+4. If you do not need Docker today, click **Stop Docker…** in the **Docker** bar. It stops every container at once.
 
 **By hand:** `docker stats --no-stream`, then `docker logs --tail 200 NAME` and `docker stop NAME`.
 
