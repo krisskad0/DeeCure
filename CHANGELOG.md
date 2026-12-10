@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 
 - DeeCure no longer starts Docker by itself: it reads Docker only while Docker's service runs, so a Docker that starts when used stays off. Reading Docker is faster (about 2.8 s to 1.9 s here).
+- Newer building blocks underneath: Tauri 2.13 for the window, jiff 1.0 for dates and time zones, and newer Vite, Vitest, and GitHub Actions for building and testing. Nothing changes in how DeeCure looks or works.
 
 ### Security
 
