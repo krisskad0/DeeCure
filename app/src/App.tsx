@@ -26,6 +26,7 @@ import { AssistantChat } from "./pages/assistant/Assistant";
 import { DiagnosticsHardware, DiagnosticsNetwork, DiagnosticsPerformance } from "./pages/diagnostics/Diagnostics";
 import { OptimizeAll } from "./pages/optimize/Optimize";
 import { optimizeChanged } from "./pages/optimize/scan";
+import { useRestartAfterUpdate } from "./shell/restartAfterUpdate";
 import { SettingsAbout, SettingsAccess, SettingsAssistant, SettingsData, SettingsGeneral, SettingsNotifications } from "./pages/settings/Settings";
 import { ActivityConfig, ActivityDeeCure, ActivityDevices, ActivityPackages, ActivityTimelinePage } from "./pages/activity/Activity";
 import { DevicesAudio, DevicesDisplays } from "./pages/devices/Display";
@@ -147,6 +148,8 @@ export default function App() {
   const [popover, setPopover] = useState<{ kind: "bell" | "machine"; anchor: HTMLElement } | null>(null);
   const [fix, setFix] = useState<{ action: string; subject?: string } | null>(null);
   const openFix = useCallback((action: string, subject?: string) => setFix({ action, subject }), []);
+  // After an update, the new version opens by itself (never while a fix is open).
+  useRestartAfterUpdate(fix !== null);
 
   // Re-render everything when the temperature unit changes.
   usePref<TempUnit>("temp", "celsius");

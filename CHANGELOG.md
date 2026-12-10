@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **After an update, the open window opens the new version by itself**, on the same page, instead of still showing the old version and its Install button until you close it. It waits while a fix is still open.
+
 ## [0.1.0-alpha.14] - 2026-12-10
 
 ### Added

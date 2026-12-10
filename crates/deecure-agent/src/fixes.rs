@@ -1236,7 +1236,7 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
             vec![step(
                 "update",
                 &format!("Install DeeCure {version}"),
-                "Downloads it from DeeCure's GitHub release page, checks each package against the release's checksums and its own name and version, then installs it with apt. Afterwards, open DeeCure again.".into(),
+                "Downloads it from DeeCure's GitHub release page, checks each package against the release's checksums and its own name and version, then installs it with apt. The open window then opens the new version by itself.".into(),
                 None,
                 Undo::None,
                 true,
