@@ -61,7 +61,7 @@ pub fn parts(at: Timestamp) -> Option<LocalTime> {
 
 /// `at` in time zone `tz`.
 pub fn parts_in(at: Timestamp, tz: &TimeZone) -> Option<LocalTime> {
-    let z = timestamp(at)?.to_zoned(tz.clone());
+    let z = timestamp(at)?.to_zoned_datetime(tz.clone());
     Some(LocalTime {
         year: z.year(),
         month: z.month(),
@@ -87,7 +87,9 @@ pub fn parse_in(text: &str, tz: &TimeZone) -> Option<Timestamp> {
         return None;
     }
     let civil: DateTime = format!("{date}T{time}").parse().ok()?;
-    Some(to_timestamp(civil.to_zoned(tz.clone()).ok()?.timestamp()))
+    Some(to_timestamp(
+        civil.to_zoned_datetime(tz.clone()).ok()?.timestamp(),
+    ))
 }
 
 /// The moment of a local date and time, such as Sunday 18:00. `None` if the date
@@ -101,14 +103,18 @@ pub fn at_in(
     tz: &TimeZone,
 ) -> Option<Timestamp> {
     let civil = jiff::civil::DateTime::new(year, month, day, hour, minute, 0, 0).ok()?;
-    Some(to_timestamp(civil.to_zoned(tz.clone()).ok()?.timestamp()))
+    Some(to_timestamp(
+        civil.to_zoned_datetime(tz.clone()).ok()?.timestamp(),
+    ))
 }
 
 /// Local midnight at the start of the day `days` after the day of `at` (negative goes back).
 pub fn day_start_in(at: Timestamp, days: i32, tz: &TimeZone) -> Option<Timestamp> {
-    let z = timestamp(at)?.to_zoned(tz.clone());
+    let z = timestamp(at)?.to_zoned_datetime(tz.clone());
     let date = z.date().checked_add(jiff::Span::new().days(days)).ok()?;
-    Some(to_timestamp(date.to_zoned(tz.clone()).ok()?.timestamp()))
+    Some(to_timestamp(
+        date.to_zoned_datetime(tz.clone()).ok()?.timestamp(),
+    ))
 }
 
 /// Formats `at` in local time with a `strftime` pattern, such as `%a %d %b %H:%M`.
@@ -119,7 +125,10 @@ pub fn format(at: Timestamp, pattern: &str) -> String {
 /// Like [`format`], in time zone `tz`.
 pub fn format_in(at: Timestamp, pattern: &str, tz: &TimeZone) -> String {
     match timestamp(at) {
-        Some(t) => t.to_zoned(tz.clone()).strftime(pattern).to_string(),
+        Some(t) => t
+            .to_zoned_datetime(tz.clone())
+            .strftime(pattern)
+            .to_string(),
         None => "unknown time".to_owned(),
     }
 }
