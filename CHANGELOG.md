@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Added
 
 - **Docker controls** on Containers & VMs. Click a container to see its newest log lines (live) and to start, stop, or restart it; the table shows the new state at once. Stop or start Docker itself, or turn it off so it does not start by itself (this asks for your password). Remove one unused image, volume, or network, or every stopped container, and **Clean up Docker** with each part chosen first (volumes are never ticked for you). A new Docker networks table. Every step shows its `docker` or `systemctl` command first, and starts, stops, and Docker changes can be undone.
+- **Documentation on the website** at [krisskad0.github.io/DeeCure/docs](https://krisskad0.github.io/DeeCure/docs/): install, using DeeCure, the `deecure` command, more than 80 Ubuntu problems with their causes and fixes, and a page for each kind of user, with search. New in the guide: the command line, "One CPU core is always busy", and "A cron job or timer I do not know keeps running".
 
 ### Changed
 

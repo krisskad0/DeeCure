@@ -54,6 +54,38 @@ crontab -l
 journalctl -u cron --since today
 ```
 
+## A cron job or timer I do not know keeps running on Ubuntu
+
+**Signs:** something starts and stops by itself on a schedule. The fan spins up at the same time every hour, the disk gets busy at night, or a process you do not know shows up for a minute and then goes away.
+
+**Why it happens:** Ubuntu and your apps add scheduled jobs. Most of them are normal: `apt-daily` checks for updates, `fstrim` trims the SSD once a week, `logrotate` and `man-db` tidy up files. But a job can also come from a program you installed, a script you added long ago, or, rarely, from someone who got into the computer.
+
+**Find it in DeeCure:**
+
+1. **Scheduled Jobs › All Jobs** lists every cron job, systemd timer, anacron job, and `at` job in one place, with its schedule and the command it runs.
+2. **Scheduled Jobs › Calendar** shows **Job runs by hour** for the last 7 days. So you can match a job with the time the fan spins up.
+3. The same page shows **Next 24 hours**: when each job runs next.
+4. **Activity** shows when a job was added or changed. A new file in `/etc/cron.d`, a change to your crontab, or a new timer in `/etc/systemd/system` is listed with the date, and with the changed lines for small text files.
+
+**Fix it with DeeCure:**
+
+1. First, find out what the job does. The command it runs is in the job list. Search the name of a timer before you turn it off: many are part of Ubuntu.
+2. To stop a timer, use the command line: `deecure fix services.disable NAME.timer`. DeeCure shows a preview and asks for your password. You can undo it in **Activity**.
+3. To stop a cron job, remove its line by hand (see below). DeeCure shows the change in **Activity** afterwards.
+4. If you did not add a job and it runs a strange command, do not only delete it. Treat it as a possible break-in: see [security and privacy](07-security-and-privacy.md).
+
+**By hand:**
+
+```bash
+systemctl list-timers --all     # every timer, and when it runs next
+crontab -l                      # your own cron jobs
+sudo ls /etc/cron.d /var/spool/cron/crontabs
+crontab -e                      # edit your cron jobs
+sudo systemctl disable --now NAME.timer
+```
+
+**Limits:** cron does not record whether a job worked, only that it started. In the app, there is no button yet to turn off a timer or a cron job; use the command line.
+
 ## Ubuntu clock is wrong, or time sync is off
 
 **Signs:** the clock is a few minutes off, or websites show certificate errors.

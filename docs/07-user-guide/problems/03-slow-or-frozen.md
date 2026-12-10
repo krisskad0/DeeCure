@@ -36,6 +36,34 @@ A slow computer, one app eating the CPU, freezes from low memory, a slow start, 
 
 **By hand:** `top -o %CPU`, then `kill PID`.
 
+## One CPU core is always busy on Ubuntu
+
+**Signs:** the total CPU use looks low, such as 10%, but the fan still runs. One core stays near 100% all the time, even when you do nothing.
+
+**Why it happens:** a program that does its work in one thread can use only one core. So on an 8-core computer, it shows as only about 12% of the total, and it is easy to miss. Common causes:
+
+- one process stuck in a loop, such as a browser tab, a script, or a dev server;
+- a device that sends too many interrupts, such as a faulty touchpad, Wi-Fi card, or a firmware (ACPI) event that repeats again and again. Then a kernel task such as `kworker` or `irq/…` uses the core.
+
+**Find it in DeeCure:**
+
+1. **Performance › CPU** shows **Per-core utilization** for the last minute. A core that stays full while the others rest is the sign.
+2. On the same page, **Top CPU consumers** shows the use as "% of one CPU". A process at about 100% is using a whole core.
+3. Click the process in **Processes** to see what started it: an app, a service, or the terminal.
+4. If the top process is a kernel task, switch to the **Expert** view. **Performance › CPU › Interrupts** shows the interrupts per second for each device, busiest first. A device with thousands per second while the computer is idle is the cause.
+
+**Fix it with DeeCure:** end the process in **Processes** with **End process…**, or restart its service in **Services**. A device that sends too many interrupts needs a driver or firmware update: see [firmware and BIOS updates](10-drivers-kernel-and-firmware.md#firmware-and-bios-updates-on-ubuntu).
+
+**By hand:**
+
+```bash
+mpstat -P ALL 2 3          # use per core (from the sysstat package)
+top -H                     # threads, busiest first
+watch -n1 'grep -v " 0 *0 *0" /proc/interrupts | head -40'
+```
+
+**Limits:** DeeCure shows the use of each core and the interrupts, but it does not yet warn when one core stays busy for a long time.
+
 ## Ubuntu freezes, and apps close by themselves (out of memory)
 
 **Signs:** the whole desktop freezes for a minute, then Chrome, VS Code, or the whole session closes.
