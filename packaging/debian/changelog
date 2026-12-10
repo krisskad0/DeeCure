@@ -1,3 +1,14 @@
+deecure (0.1.0~alpha.14-1) noble; urgency=medium
+
+  * Docker controls: container logs, start, stop, and restart; stop,
+    start, or turn off Docker; remove unused images, volumes, and
+    networks; clean up Docker.
+  * Security: serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650,
+    RUSTSEC-2026-0659).
+  * Newer libraries: Tauri 2.13, jiff 1.0.
+
+ -- DeeCure maintainers <krisskad0@users.noreply.github.com>  Thu, 10 Dec 2026 19:55:08 +0530
+
 deecure (0.1.0~alpha.13-1) noble; urgency=medium
 
   * Fix: installed updates are seen at once, not up to an hour later.

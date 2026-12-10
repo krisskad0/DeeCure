@@ -44,6 +44,11 @@
     <binary>deecure-desktop</binary>
   </provides>
   <releases>
+    <release version="0.1.0-alpha.14" date="2026-12-10" type="development">
+      <description>
+        <p>Docker controls: see a container's logs and start, stop, or restart it; stop or start Docker itself, or turn it off so it does not start by itself; remove unused images, volumes, and networks, and clean up Docker in one go. DeeCure no longer starts Docker by itself. A security fix in a JSON library, documentation on the website, and newer libraries underneath.</p>
+      </description>
+    </release>
     <release version="0.1.0-alpha.13" date="2026-11-23" type="development">
       <description>
         <p>After installing updates, DeeCure now sees them at once instead of up to an hour later. Two security fixes in the desktop app's building blocks, and newer libraries underneath, with no change in how DeeCure works.</p>
