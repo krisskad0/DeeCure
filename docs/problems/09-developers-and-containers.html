@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer problems on Ubuntu: Docker, VS Code, ports, and limits · DeeCure docs</title>
+  <meta name="description" content="Docker eating the disk, the VS Code file-watch limit, busy containers, ports, open files, memory leaks, and virtual machines.">
+  <link rel="canonical" href="https://krisskad0.github.io/DeeCure/docs/problems/09-developers-and-containers.html">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563c9">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DeeCure">
+  <meta property="og:title" content="Developer problems on Ubuntu: Docker, VS Code, ports, and limits · DeeCure docs">
+  <meta property="og:description" content="Docker eating the disk, the VS Code file-watch limit, busy containers, ports, open files, memory leaks, and virtual machines.">
+  <meta property="og:url" content="https://krisskad0.github.io/DeeCure/docs/problems/09-developers-and-containers.html">
+  <meta property="og:image" content="https://krisskad0.github.io/DeeCure/assets/og-image.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../docs.css">
+  <script src="../../docs.js" defer></script>
+</head>
+<body class="docs-body" data-root="../../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../" aria-label="DeeCure home">
+        <img src="../../assets/icon-192.png" alt="" width="32" height="32">
+        <span>DeeCure</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../../#features">Features</a></li>
+          <li><a href="../../docs/use-cases/">Who it is for</a></li>
+          <li><a href="../../docs/problems/">Problems</a></li>
+          <li><a href="../../docs/" aria-current="page">Docs</a></li>
+          <li><a href="../../#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small" href="https://github.com/krisskad0/DeeCure" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+        <a class="btn primary small" href="../../#download">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap docs">
+    <button class="d-menu" type="button" aria-expanded="false" aria-controls="d-side">Menu</button><nav class="d-side" id="d-side" aria-label="Documentation"><div class="d-search"><label class="sr" for="d-q">Search the docs</label><input id="d-q" type="search" placeholder="Search: battery, docker, fan…" autocomplete="off"><ul class="d-results" hidden></ul></div><a class="d-home" href="../../docs/">Documentation home</a><details class="d-group"><summary>Start here</summary><ul><li><a href="../../docs/install.html">Install, update, uninstall</a></li><li><a href="../../docs/using-deecure.html">Using DeeCure</a></li><li><a href="../../docs/command-line.html">Command line</a></li><li><a href="../../docs/testing-and-reporting.html">Test and report problems</a></li></ul></details><details class="d-group" open><summary>Problems and fixes</summary><ul><li><a href="../../docs/problems/">All problems</a></li><li><a href="../../docs/problems/01-battery-and-sleep.html">Battery and sleep</a></li><li><a href="../../docs/problems/02-disk-space.html">Disk space</a></li><li><a href="../../docs/problems/03-slow-or-frozen.html">Slow or frozen</a></li><li><a href="../../docs/problems/04-heat-and-fans.html">Heat and fans</a></li><li><a href="../../docs/problems/05-updates-and-apt.html">Updates and apt</a></li><li><a href="../../docs/problems/06-network-wifi-bluetooth.html">Wi-Fi, internet, Bluetooth</a></li><li><a href="../../docs/problems/07-security-and-privacy.html">Security and privacy</a></li><li><a href="../../docs/problems/08-services-jobs-and-time.html">Services, jobs, and time</a></li><li><a href="../../docs/problems/09-developers-and-containers.html" aria-current="page">Developers and Docker</a></li><li><a href="../../docs/problems/10-drivers-kernel-and-firmware.html">Drivers, kernel, firmware</a></li><li><a href="../../docs/problems/11-hardware-health.html">Hardware health</a></li></ul></details><details class="d-group"><summary>Who it is for</summary><ul><li><a href="../../docs/use-cases/">Find your page</a></li><li><a href="../../docs/use-cases/01-new-to-linux.html">New to Linux</a></li><li><a href="../../docs/use-cases/02-laptop-owners.html">Laptop owners</a></li><li><a href="../../docs/use-cases/03-developers.html">Developers</a></li><li><a href="../../docs/use-cases/04-gamers-and-creators.html">Gamers and creators</a></li><li><a href="../../docs/use-cases/05-looking-after-other-pcs.html">Family and office helpers</a></li><li><a href="../../docs/use-cases/06-sysadmins-and-servers.html">Sysadmins and servers</a></li><li><a href="../../docs/use-cases/07-security-and-privacy.html">Security and privacy</a></li></ul></details></nav>
+    <article class="doc">
+      <p class="d-crumbs"><a href="../../docs/">Docs</a> › <a href="../../docs/problems/index.html">Problems and fixes</a></p>
+      <h1>Developer problems on Ubuntu: Docker, VS Code, ports, and limits</h1>
+<p>Docker eating the disk, the VS Code file-watch limit, busy containers, ports, open files, memory leaks, and virtual machines.</p>
+<p>Many of these details show only in the <strong>Expert</strong> view. Switch the view at the top of the DeeCure window.</p>
+<h2 id="docker-uses-too-much-disk-space">Docker uses too much disk space<a class="anchor" href="#docker-uses-too-much-disk-space" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> the disk fills up while you build images. <code>/var/lib/docker</code> takes tens of gigabytes.</p>
+<p><strong>Why it happens:</strong> old images, the build cache, and stopped containers stay on disk until you remove them.</p>
+<p><strong>Find it in DeeCure:</strong> <strong>Containers &amp; VMs › Images and Volumes</strong> shows the unused images and the build cache, with their sizes. It also shows the disk use of each container.</p>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>To clean everything at once, click <strong>Clean up Docker…</strong> in <strong>Containers &amp; VMs › Containers</strong>. It removes stopped containers, unused images, the build cache, and unused networks. You tick each part first. Unused volumes are listed too, but they are not ticked, because they can hold data.</li><li>To remove one thing, click an image or a volume in <strong>Containers &amp; VMs › Images and Volumes</strong>, then click <strong>Remove image…</strong> or <strong>Remove volume…</strong>. DeeCure offers this only when no container uses it.</li><li>You can also click <strong>Prune unused…</strong> for the images, or <strong>Remove unused…</strong> for the build cache. <strong>Optimize</strong> also offers them when they free real space.</li><li>DeeCure shows the exact <code>docker</code> command and the space it frees before it runs.</li></ol>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">docker system df
+docker container prune
+docker builder prune
+docker image prune -a
+docker network prune</code></pre></div>
+<p><strong>Limits:</strong> removed images are not kept. You download or build them again when you need them. A removed volume loses its data for good.</p>
+<h2 id="vs-code-system-limit-for-number-of-file-watchers-reached-on-ubuntu">VS Code: "System limit for number of file watchers reached" on Ubuntu<a class="anchor" href="#vs-code-system-limit-for-number-of-file-watchers-reached-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> VS Code, a dev server, or a test watcher stops noticing file changes, or shows the error above.</p>
+<p><strong>Why it happens:</strong> Linux limits how many files all your apps can watch at once, and big projects use many.</p>
+<p><strong>Find it in DeeCure:</strong> <strong>Operating System › Kernel</strong> (Expert view) shows the file-watch limit, used against the maximum.</p>
+<p><strong>Fix it with DeeCure:</strong> <strong>Optimize</strong> shows "Your apps use N of LIMIT file watches" when the limit is close to full, and offers to <strong>raise the limit</strong>. It is kept after a restart, and you can undo it.</p>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">cat /proc/sys/fs/inotify/max_user_watches
+echo fs.inotify.max_user_watches=524288 | sudo tee /etc/sysctl.d/60-file-watches.conf
+sudo sysctl --system</code></pre></div>
+<h2 id="a-docker-container-always-uses-high-cpu">A Docker container always uses high CPU<a class="anchor" href="#a-docker-container-always-uses-high-cpu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> the fan runs and the laptop is slow while you develop, and a container is the cause. It can happen even when you do not use the container at all.</p>
+<p><strong>Why it happens:</strong> a container keeps running after you stop working with it. Common causes are a dev server or file watcher that polls for changes, a health check that runs every few seconds, a database doing background work, or a program stuck in a loop that keeps crashing and restarting.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li><strong>Containers &amp; VMs › Containers</strong> shows the CPU, memory, disk, and network use of each running container. A container with a high CPU number while you are not using it is the one to check.</li><li><strong>Processes › Top Consumers</strong> shows the same work from the computer's side, so you can compare it with your other apps.</li><li><strong>Performance › CPU</strong> shows the CPU use over time, so you can see whether it is busy all day or only now.</li></ul>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>In <strong>Containers &amp; VMs › Containers</strong>, click the busy container.</li><li>Read its newest log lines in the drawer. They often show the loop or the error.</li><li>Click <strong>Stop…</strong> or <strong>Restart…</strong>. DeeCure shows the <code>docker</code> command first. You can start it again with <strong>Undo</strong> in <strong>Activity</strong>.</li><li>If you do not need Docker today, click <strong>Stop Docker…</strong> in the <strong>Docker</strong> bar. It stops every container at once.</li></ol>
+<p><strong>By hand:</strong> <code>docker stats --no-stream</code>, then <code>docker logs --tail 200 NAME</code> and <code>docker stop NAME</code>.</p>
+<p><strong>Limits:</strong> DeeCure shows the CPU per container, but it does not yet warn when a container stays busy for a long time.</p>
+<h2 id="docker-uses-memory-and-battery-when-i-do-not-use-it">Docker uses memory and battery when I do not use it<a class="anchor" href="#docker-uses-memory-and-battery-when-i-do-not-use-it" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> Docker runs all day, even on days you do not develop.</p>
+<p><strong>Find it in DeeCure:</strong> the <strong>Docker</strong> bar in <strong>Containers &amp; VMs › Containers</strong> says whether Docker is running, and whether it starts at boot, starts when a program uses it, or does not start by itself.</p>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>Click <strong>Stop Docker…</strong> to stop it now. It stays stopped until you start it, or until the next restart if it starts by itself.</li><li>Click <strong>Turn off…</strong> so it does not start by itself. Click <strong>Turn on…</strong> or <strong>Start Docker…</strong> when you need it again.</li><li>DeeCure asks for your password, because this changes a system service. You can undo it in <strong>Activity</strong>.</li></ol>
+<p><strong>By hand:</strong> <code>sudo systemctl stop docker.service docker.socket</code> and <code>sudo systemctl disable docker.service docker.socket</code>.</p>
+<p><strong>Limits:</strong> these buttons work for Docker installed as a system service. Docker Desktop, rootless Docker, and the snap do not show them.</p>
+<h2 id="a-docker-container-is-open-to-the-internet">A Docker container is open to the internet<a class="anchor" href="#a-docker-container-is-open-to-the-internet" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> a database or dev server started with <code>-p 5432:5432</code> can be reached from every network, not only from your computer.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"A container is open to every network"</strong>.</li><li><strong>Network › Open Ports</strong> shows every open port, the process behind it, and who can reach it.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Publish the port on <code>127.0.0.1</code> only.</p>
+<p><strong>By hand:</strong> use <code>-p 127.0.0.1:5432:5432</code> in <code>docker run</code>, or <code>&quot;127.0.0.1:5432:5432&quot;</code> in Compose.</p>
+<h2 id="port-already-in-use-which-process-is-listening-on-ubuntu">Port already in use: which process is listening on Ubuntu?<a class="anchor" href="#port-already-in-use-which-process-is-listening-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> "address already in use" when you start a server.</p>
+<p><strong>Find it in DeeCure:</strong> <strong>Network › Open Ports</strong> lists every open port with its process and who can reach it. Click the process to see its details.</p>
+<p><strong>Fix it with DeeCure:</strong> end the process in <strong>Processes</strong>, or stop its service in <strong>Services</strong>.</p>
+<p><strong>By hand:</strong> <code>sudo ss -ltnp | grep :8080</code></p>
+<h2 id="too-many-open-files-on-ubuntu">"Too many open files" on Ubuntu<a class="anchor" href="#too-many-open-files-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li><strong>Operating System › Kernel</strong> (Expert view) shows the open files of the whole system, used against the maximum.</li><li>The details of each process show its open files against its own limit.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> DeeCure shows which process is near its limit. Raise that app's limit by hand, or fix the leak.</p>
+<p><strong>By hand:</strong> <code>cat /proc/sys/fs/file-nr</code> and <code>ulimit -n</code>.</p>
+<h2 id="my-app-leaks-memory-over-time-on-ubuntu">My app leaks memory over time on Ubuntu<a class="anchor" href="#my-app-leaks-memory-over-time-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> <strong>Performance › Memory</strong> shows the memory of each app and service over 24 hours, 7 days, and 30 days, at every view level. A line that keeps going up is a leak.</p>
+<p><strong>Fix it with DeeCure:</strong> restart the app or service, and use the chart to show when it started.</p>
+<h2 id="virtual-machines-on-ubuntu">Virtual machines on Ubuntu<a class="anchor" href="#virtual-machines-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> <strong>Containers &amp; VMs › Virtual Machines</strong> lists the virtual machines (through <code>virsh</code>). In Expert, <strong>Hardware › Firmware</strong> shows whether the CPU supports virtualization, whether it is turned on in the firmware, and whether KVM is ready.</p>
+<p><strong>By hand:</strong> <code>virsh list --all</code> and <code>kvm-ok</code>.</p>
+<hr>
+<p>How a fix works, and how to undo it: see <a href="../../docs/using-deecure.html#3-fix-a-problem">Fix a problem</a>. Every change DeeCure makes is listed in <strong>Activity</strong>, with <strong>Undo</strong> where it can be undone.</p>
+      <nav class="d-pager" aria-label="More pages"><a class="prev" href="../../docs/problems/08-services-jobs-and-time.html"><small>Previous</small>Services, jobs, and time</a><a class="next" href="../../docs/problems/10-drivers-kernel-and-firmware.html"><small>Next</small>Drivers, kernel, firmware</a></nav>
+    </article>
+    <aside class="d-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#docker-uses-too-much-disk-space">Docker uses too much disk space</a></li><li><a href="#vs-code-system-limit-for-number-of-file-watchers-reached-on-ubuntu">VS Code: &quot;System limit for number of file watchers reached&quot; on Ubuntu</a></li><li><a href="#a-docker-container-always-uses-high-cpu">A Docker container always uses high CPU</a></li><li><a href="#docker-uses-memory-and-battery-when-i-do-not-use-it">Docker uses memory and battery when I do not use it</a></li><li><a href="#a-docker-container-is-open-to-the-internet">A Docker container is open to the internet</a></li><li><a href="#port-already-in-use-which-process-is-listening-on-ubuntu">Port already in use: which process is listening on Ubuntu?</a></li><li><a href="#too-many-open-files-on-ubuntu">&quot;Too many open files&quot; on Ubuntu</a></li><li><a href="#my-app-leaks-memory-over-time-on-ubuntu">My app leaks memory over time on Ubuntu</a></li><li><a href="#virtual-machines-on-ubuntu">Virtual machines on Ubuntu</a></li></ul></aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../docs/">Documentation</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/docs/07-user-guide/problems/09-developers-and-containers.md" rel="noopener">Edit this page on GitHub</a>
+        <a href="https://github.com/krisskad0/DeeCure/issues" rel="noopener">Report a problem</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+      </nav>
+      <p>DeeCure is free and open source, under the Apache 2.0 license. Ubuntu is a trademark of Canonical Ltd.; DeeCure is not made by Canonical.</p>
+    </div>
+  </footer>
+</body>
+</html>

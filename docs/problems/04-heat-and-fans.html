@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heat, fan noise, and CPU throttling on Ubuntu · DeeCure docs</title>
+  <meta name="description" content="A loud fan, a hot laptop, a CPU that slows itself down, and a computer that switches off from heat.">
+  <link rel="canonical" href="https://krisskad0.github.io/DeeCure/docs/problems/04-heat-and-fans.html">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563c9">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DeeCure">
+  <meta property="og:title" content="Heat, fan noise, and CPU throttling on Ubuntu · DeeCure docs">
+  <meta property="og:description" content="A loud fan, a hot laptop, a CPU that slows itself down, and a computer that switches off from heat.">
+  <meta property="og:url" content="https://krisskad0.github.io/DeeCure/docs/problems/04-heat-and-fans.html">
+  <meta property="og:image" content="https://krisskad0.github.io/DeeCure/assets/og-image.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../docs.css">
+  <script src="../../docs.js" defer></script>
+</head>
+<body class="docs-body" data-root="../../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../" aria-label="DeeCure home">
+        <img src="../../assets/icon-192.png" alt="" width="32" height="32">
+        <span>DeeCure</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../../#features">Features</a></li>
+          <li><a href="../../docs/use-cases/">Who it is for</a></li>
+          <li><a href="../../docs/problems/">Problems</a></li>
+          <li><a href="../../docs/" aria-current="page">Docs</a></li>
+          <li><a href="../../#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small" href="https://github.com/krisskad0/DeeCure" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+        <a class="btn primary small" href="../../#download">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap docs">
+    <button class="d-menu" type="button" aria-expanded="false" aria-controls="d-side">Menu</button><nav class="d-side" id="d-side" aria-label="Documentation"><div class="d-search"><label class="sr" for="d-q">Search the docs</label><input id="d-q" type="search" placeholder="Search: battery, docker, fan…" autocomplete="off"><ul class="d-results" hidden></ul></div><a class="d-home" href="../../docs/">Documentation home</a><details class="d-group"><summary>Start here</summary><ul><li><a href="../../docs/install.html">Install, update, uninstall</a></li><li><a href="../../docs/using-deecure.html">Using DeeCure</a></li><li><a href="../../docs/command-line.html">Command line</a></li><li><a href="../../docs/testing-and-reporting.html">Test and report problems</a></li></ul></details><details class="d-group" open><summary>Problems and fixes</summary><ul><li><a href="../../docs/problems/">All problems</a></li><li><a href="../../docs/problems/01-battery-and-sleep.html">Battery and sleep</a></li><li><a href="../../docs/problems/02-disk-space.html">Disk space</a></li><li><a href="../../docs/problems/03-slow-or-frozen.html">Slow or frozen</a></li><li><a href="../../docs/problems/04-heat-and-fans.html" aria-current="page">Heat and fans</a></li><li><a href="../../docs/problems/05-updates-and-apt.html">Updates and apt</a></li><li><a href="../../docs/problems/06-network-wifi-bluetooth.html">Wi-Fi, internet, Bluetooth</a></li><li><a href="../../docs/problems/07-security-and-privacy.html">Security and privacy</a></li><li><a href="../../docs/problems/08-services-jobs-and-time.html">Services, jobs, and time</a></li><li><a href="../../docs/problems/09-developers-and-containers.html">Developers and Docker</a></li><li><a href="../../docs/problems/10-drivers-kernel-and-firmware.html">Drivers, kernel, firmware</a></li><li><a href="../../docs/problems/11-hardware-health.html">Hardware health</a></li></ul></details><details class="d-group"><summary>Who it is for</summary><ul><li><a href="../../docs/use-cases/">Find your page</a></li><li><a href="../../docs/use-cases/01-new-to-linux.html">New to Linux</a></li><li><a href="../../docs/use-cases/02-laptop-owners.html">Laptop owners</a></li><li><a href="../../docs/use-cases/03-developers.html">Developers</a></li><li><a href="../../docs/use-cases/04-gamers-and-creators.html">Gamers and creators</a></li><li><a href="../../docs/use-cases/05-looking-after-other-pcs.html">Family and office helpers</a></li><li><a href="../../docs/use-cases/06-sysadmins-and-servers.html">Sysadmins and servers</a></li><li><a href="../../docs/use-cases/07-security-and-privacy.html">Security and privacy</a></li></ul></details></nav>
+    <article class="doc">
+      <p class="d-crumbs"><a href="../../docs/">Docs</a> › <a href="../../docs/problems/index.html">Problems and fixes</a></p>
+      <h1>Heat, fan noise, and CPU throttling on Ubuntu</h1>
+<p>A loud fan, a hot laptop, a CPU that slows itself down, and a computer that switches off from heat.</p>
+<p>DeeCure compares each temperature with that part's <strong>own</strong> limits (the temperatures where it slows down and where it shuts down), not with one number for every computer.</p>
+<h2 id="ubuntu-laptop-fan-is-loud-even-when-idle">Ubuntu laptop fan is loud even when idle<a class="anchor" href="#ubuntu-laptop-fan-is-loud-even-when-idle" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> the fan runs fast while you only read or type, and the laptop is hot.</p>
+<p><strong>Why it happens:</strong> a background task keeps the CPU busy (a file indexer, a browser tab, an update), the power mode is set to Performance, or dust blocks the air vents.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li><strong>Hardware › Sensors</strong> shows each temperature against its own limit, the fan speeds, and heat slowdowns over 24 hours.</li><li><strong>Processes › Top Consumers</strong> shows which process keeps the CPU busy.</li><li>DeeCure warns <strong>"The processor is very hot"</strong> or that a part is too hot, with the temperature.</li></ul>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>End the busy process in <strong>Processes</strong>, when it is not needed.</li><li>In <strong>Power › Power Profile</strong>, use Balanced or Power saver.</li><li>In <strong>Power › Power Profile › Power controls</strong> (Expert view), turn turbo off. You can set it separately on battery and on mains.</li></ol>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">sensors                 # from the lm-sensors package
+top -o %CPU</code></pre></div>
+<h2 id="cpu-throttling-on-ubuntu-the-computer-slows-down-under-load">CPU throttling on Ubuntu: the computer slows down under load<a class="anchor" href="#cpu-throttling-on-ubuntu-the-computer-slows-down-under-load" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> a build, a game, or a video export starts fast and then slows down. The laptop is slower on battery.</p>
+<p><strong>Why it happens:</strong> the CPU slows itself down when it is too hot, or when it reaches its power limit.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li><strong>Hardware › Sensors</strong> shows heat slowdowns on the same chart as the temperature.</li><li>In Expert, <strong>Hardware › Processor</strong> shows how many times and how long each core was slowed by heat, the CPU power in watts, and the power limits.</li></ul>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li><strong>Optimize</strong> offers <strong>Turn off turbo on battery</strong> when the CPU slowed down from heat on battery in the last 7 days.</li><li>In <strong>Power › Power Profile › Power controls</strong> (Expert view), you can set the highest CPU speed on battery.</li><li>Clean the air vents if the slowdowns happen on mains too.</li></ol>
+<p><strong>By hand:</strong> <code>cat /sys/devices/system/cpu/cpu*/thermal_throttle/core_throttle_count</code> (Intel).</p>
+<h2 id="ubuntu-laptop-fan-stopped-or-the-cooling-cannot-keep-up">Ubuntu laptop fan stopped, or the cooling cannot keep up<a class="anchor" href="#ubuntu-laptop-fan-stopped-or-the-cooling-cannot-keep-up" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> the laptop gets very hot and stays hot, or you do not hear the fan at all.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"A fan stopped while the processor is hot"</strong> or <strong>"The cooling cannot keep up."</strong></li><li><strong>Hardware › Sensors</strong> shows each fan's speed and the cooling devices and their level.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> <strong>Optimize</strong> shows <strong>Clean the fans, or check the cooling</strong> when the cooling is not keeping up. This one is done by hand: clean the vents with air, or have the fan checked.</p>
+<h2 id="ubuntu-computer-switched-off-by-itself-from-heat">Ubuntu computer switched off by itself from heat<a class="anchor" href="#ubuntu-computer-switched-off-by-itself-from-heat" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> the computer turned off with no warning, often during heavy work.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"The computer switched off at a critical temperature."</strong></li><li><strong>Logs › Errors and crashes</strong> shows the event and when it happened.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Check the fan and vents, and use the heat steps above.</p>
+<p><strong>By hand:</strong> <code>journalctl -b -1 -k | grep -i -E &quot;critical|thermal&quot;</code></p>
+<hr>
+<p>How a fix works, and how to undo it: see <a href="../../docs/using-deecure.html#3-fix-a-problem">Fix a problem</a>. Every change DeeCure makes is listed in <strong>Activity</strong>, with <strong>Undo</strong> where it can be undone.</p>
+      <nav class="d-pager" aria-label="More pages"><a class="prev" href="../../docs/problems/03-slow-or-frozen.html"><small>Previous</small>Slow or frozen</a><a class="next" href="../../docs/problems/05-updates-and-apt.html"><small>Next</small>Updates and apt</a></nav>
+    </article>
+    <aside class="d-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#ubuntu-laptop-fan-is-loud-even-when-idle">Ubuntu laptop fan is loud even when idle</a></li><li><a href="#cpu-throttling-on-ubuntu-the-computer-slows-down-under-load">CPU throttling on Ubuntu: the computer slows down under load</a></li><li><a href="#ubuntu-laptop-fan-stopped-or-the-cooling-cannot-keep-up">Ubuntu laptop fan stopped, or the cooling cannot keep up</a></li><li><a href="#ubuntu-computer-switched-off-by-itself-from-heat">Ubuntu computer switched off by itself from heat</a></li></ul></aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../docs/">Documentation</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/docs/07-user-guide/problems/04-heat-and-fans.md" rel="noopener">Edit this page on GitHub</a>
+        <a href="https://github.com/krisskad0/DeeCure/issues" rel="noopener">Report a problem</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+      </nav>
+      <p>DeeCure is free and open source, under the Apache 2.0 license. Ubuntu is a trademark of Canonical Ltd.; DeeCure is not made by Canonical.</p>
+    </div>
+  </footer>
+</body>
+</html>

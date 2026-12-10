@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disk space problems on Ubuntu · DeeCure docs</title>
+  <meta name="description" content="A full disk, a disk that fills up fast, and the hidden places that eat space: old snaps, logs, old kernels, caches, and Docker.">
+  <link rel="canonical" href="https://krisskad0.github.io/DeeCure/docs/problems/02-disk-space.html">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563c9">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DeeCure">
+  <meta property="og:title" content="Disk space problems on Ubuntu · DeeCure docs">
+  <meta property="og:description" content="A full disk, a disk that fills up fast, and the hidden places that eat space: old snaps, logs, old kernels, caches, and Docker.">
+  <meta property="og:url" content="https://krisskad0.github.io/DeeCure/docs/problems/02-disk-space.html">
+  <meta property="og:image" content="https://krisskad0.github.io/DeeCure/assets/og-image.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../docs.css">
+  <script src="../../docs.js" defer></script>
+</head>
+<body class="docs-body" data-root="../../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../" aria-label="DeeCure home">
+        <img src="../../assets/icon-192.png" alt="" width="32" height="32">
+        <span>DeeCure</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../../#features">Features</a></li>
+          <li><a href="../../docs/use-cases/">Who it is for</a></li>
+          <li><a href="../../docs/problems/">Problems</a></li>
+          <li><a href="../../docs/" aria-current="page">Docs</a></li>
+          <li><a href="../../#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small" href="https://github.com/krisskad0/DeeCure" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+        <a class="btn primary small" href="../../#download">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap docs">
+    <button class="d-menu" type="button" aria-expanded="false" aria-controls="d-side">Menu</button><nav class="d-side" id="d-side" aria-label="Documentation"><div class="d-search"><label class="sr" for="d-q">Search the docs</label><input id="d-q" type="search" placeholder="Search: battery, docker, fan…" autocomplete="off"><ul class="d-results" hidden></ul></div><a class="d-home" href="../../docs/">Documentation home</a><details class="d-group"><summary>Start here</summary><ul><li><a href="../../docs/install.html">Install, update, uninstall</a></li><li><a href="../../docs/using-deecure.html">Using DeeCure</a></li><li><a href="../../docs/command-line.html">Command line</a></li><li><a href="../../docs/testing-and-reporting.html">Test and report problems</a></li></ul></details><details class="d-group" open><summary>Problems and fixes</summary><ul><li><a href="../../docs/problems/">All problems</a></li><li><a href="../../docs/problems/01-battery-and-sleep.html">Battery and sleep</a></li><li><a href="../../docs/problems/02-disk-space.html" aria-current="page">Disk space</a></li><li><a href="../../docs/problems/03-slow-or-frozen.html">Slow or frozen</a></li><li><a href="../../docs/problems/04-heat-and-fans.html">Heat and fans</a></li><li><a href="../../docs/problems/05-updates-and-apt.html">Updates and apt</a></li><li><a href="../../docs/problems/06-network-wifi-bluetooth.html">Wi-Fi, internet, Bluetooth</a></li><li><a href="../../docs/problems/07-security-and-privacy.html">Security and privacy</a></li><li><a href="../../docs/problems/08-services-jobs-and-time.html">Services, jobs, and time</a></li><li><a href="../../docs/problems/09-developers-and-containers.html">Developers and Docker</a></li><li><a href="../../docs/problems/10-drivers-kernel-and-firmware.html">Drivers, kernel, firmware</a></li><li><a href="../../docs/problems/11-hardware-health.html">Hardware health</a></li></ul></details><details class="d-group"><summary>Who it is for</summary><ul><li><a href="../../docs/use-cases/">Find your page</a></li><li><a href="../../docs/use-cases/01-new-to-linux.html">New to Linux</a></li><li><a href="../../docs/use-cases/02-laptop-owners.html">Laptop owners</a></li><li><a href="../../docs/use-cases/03-developers.html">Developers</a></li><li><a href="../../docs/use-cases/04-gamers-and-creators.html">Gamers and creators</a></li><li><a href="../../docs/use-cases/05-looking-after-other-pcs.html">Family and office helpers</a></li><li><a href="../../docs/use-cases/06-sysadmins-and-servers.html">Sysadmins and servers</a></li><li><a href="../../docs/use-cases/07-security-and-privacy.html">Security and privacy</a></li></ul></details></nav>
+    <article class="doc">
+      <p class="d-crumbs"><a href="../../docs/">Docs</a> › <a href="../../docs/problems/index.html">Problems and fixes</a></p>
+      <h1>Disk space problems on Ubuntu</h1>
+<p>A full disk, a disk that fills up fast, and the hidden places that eat space: old snaps, logs, old kernels, caches, and Docker.</p>
+<p>Every clean-up shows its exact steps and sizes before it runs. Steps that need admin rights ask for your password once.</p>
+<h2 id="ubuntu-says-the-disk-is-full-or-low-on-space">Ubuntu says the disk is full or low on space<a class="anchor" href="#ubuntu-says-the-disk-is-full-or-low-on-space" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> "Low disk space" notifications, updates fail, apps cannot save files.</p>
+<p><strong>Why it happens:</strong> space goes to places most people never look at: old snap versions, the system log, the APT cache, old kernels, the trash, thumbnails, and Docker.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"Main disk is low on space"</strong>, or that another disk is low on space.</li><li><strong>Storage › Overview</strong> shows used and free space for each disk.</li><li><strong>Storage › Disk Usage</strong> shows what fills the disk: your home folder, apps, and the system.</li><li><strong>Storage › Cleanup</strong> lists what is safe to clean, with its size, and says whether each clean-up can be undone.</li></ul>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>Open <strong>Overview › Issues</strong> and click <strong>Fix</strong> on the low-space warning.</li><li>DeeCure lists each clean-up step with its size. Untick any step you do not want.</li><li>Click <strong>Apply</strong>. DeeCure checks the free space again when it is done.</li></ol>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">df -h /                                   # free space on the main disk
+sudo du -xh --max-depth=1 / | sort -h     # the biggest folders</code></pre></div>
+<h2 id="ubuntu-disk-filling-up-fast-when-will-it-be-full">Ubuntu disk filling up fast: when will it be full?<a class="anchor" href="#ubuntu-disk-filling-up-fast-when-will-it-be-full" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> you freed space last month, and it is almost full again.</p>
+<p><strong>Why it happens:</strong> something writes a little every day: logs, caches, downloads, snaps, or containers.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure looks at 14 days of disk use and warns early: <strong>"/ will be full in about 12 days."</strong></li><li><strong>Storage › Overview</strong> shows a 30-day usage trend with the low-space line.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> click <strong>Fix</strong> on the warning in <strong>Overview › Issues</strong>. It offers the same safe clean-up steps as above, with their sizes. Then watch the trend in Storage › Overview.</p>
+<p><strong>By hand:</strong> <code>df -h</code> every few days, and <code>sudo du -xh --max-depth=2 /var | sort -h | tail</code> to see what grows.</p>
+<h2 id="old-snap-versions-take-gigabytes-on-ubuntu">Old snap versions take gigabytes on Ubuntu<a class="anchor" href="#old-snap-versions-take-gigabytes-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> <code>/var/lib/snapd</code> is several gigabytes, even with few snap apps.</p>
+<p><strong>Why it happens:</strong> Ubuntu keeps older versions of every snap after each update, so it can roll back.</p>
+<p><strong>Find it in DeeCure:</strong> <strong>Apps &amp; Updates</strong> shows old snap versions and the space each one uses. <strong>Storage › Cleanup</strong> shows the total.</p>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>Open <strong>Optimize</strong> and click <strong>Preview</strong> on <strong>Remove disabled snap revisions</strong>, then <strong>Apply</strong>.</li><li>Optimize can also set Ubuntu to keep fewer old versions from now on.</li></ol>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">snap list --all | awk &#x27;/disabled/{print $1, $3}&#x27;     # the old versions
+sudo snap remove NAME --revision=REV                  # remove one
+sudo snap set system refresh.retain=2                 # keep fewer in future</code></pre></div>
+<h2 id="ubuntu-system-logs-too-big-varlogjournal-uses-gigabytes">Ubuntu system logs too big: /var/log/journal uses gigabytes<a class="anchor" href="#ubuntu-system-logs-too-big-varlogjournal-uses-gigabytes" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> <code>/var/log</code> takes several gigabytes.</p>
+<p><strong>Why it happens:</strong> the system log (the journal) keeps growing until it hits its own large limit.</p>
+<p><strong>Find it in DeeCure:</strong> <strong>Storage › Cleanup</strong> shows how much space the log uses.</p>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>Shrink the log once in <strong>Storage › Cleanup</strong>, or through <strong>Optimize</strong>.</li><li>If it grows over 1 GB again, <strong>Optimize</strong> offers to set a size cap, so it stays small.</li></ol>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">journalctl --disk-usage
+sudo journalctl --vacuum-size=200M</code></pre></div>
+<h2 id="boot-is-full-on-ubuntu-and-updates-fail">/boot is full on Ubuntu, and updates fail<a class="anchor" href="#boot-is-full-on-ubuntu-and-updates-fail" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> kernel updates fail with "No space left on device" for <code>/boot</code>.</p>
+<p><strong>Why it happens:</strong> old kernels pile up in a small <code>/boot</code> partition.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"/boot is almost full."</strong></li><li><strong>Operating System › Kernel</strong> lists the installed kernels and marks the one in use and the fallback.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> click <strong>Fix</strong> on the warning, or <strong>Remove old…</strong> in Operating System › Kernel. DeeCure always keeps the kernel in use and one fallback.</p>
+<p><strong>By hand:</strong> <code>sudo apt autoremove --purge</code></p>
+<h2 id="clean-the-apt-cache-trash-thumbnails-and-leftover-packages-on-ubuntu">Clean the APT cache, trash, thumbnails, and leftover packages on Ubuntu<a class="anchor" href="#clean-the-apt-cache-trash-thumbnails-and-leftover-packages-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> no single big folder, but many small leftovers add up.</p>
+<p><strong>Find it in DeeCure:</strong> <strong>Storage › Cleanup</strong> lists each one with its size.</p>
+<p><strong>Fix it with DeeCure:</strong> <strong>Optimize</strong> offers each clean-up only when it frees real space:</p>
+<ul><li>Clean the APT package cache.</li><li>Empty the trash, and clear old thumbnails.</li><li>Remove packages that nothing needs any more.</li><li>Remove the settings left behind by removed packages.</li><li>Remove Flatpak runtimes that no app uses.</li></ul>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">sudo apt clean
+sudo apt autoremove --purge
+sudo apt purge &#x27;~c&#x27;              # settings left by removed packages
+flatpak uninstall --unused</code></pre></div>
+<h2 id="docker-uses-too-much-disk-space-on-ubuntu">Docker uses too much disk space on Ubuntu<a class="anchor" href="#docker-uses-too-much-disk-space-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p>Docker images and build cache can grow to tens of gigabytes. See <a href="../../docs/problems/09-developers-and-containers.html#docker-uses-too-much-disk-space">Docker uses too much disk space</a>.</p>
+<h2 id="disk-has-free-space-but-ubuntu-says-it-is-full-inodes">Disk has free space but Ubuntu says it is full (inodes)<a class="anchor" href="#disk-has-free-space-but-ubuntu-says-it-is-full-inodes" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> <code>df -h</code> shows free space, but you get "No space left on device".</p>
+<p><strong>Why it happens:</strong> the disk has run out of file slots (inodes), usually because of millions of tiny files.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"/ is running out of file slots."</strong></li><li><strong>Storage › Filesystems</strong> shows the file slots used and left for each disk.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Remove the folder with the millions of small files by hand. Caches and mail queues are common causes.</p>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">df -i
+sudo du --inodes -x / 2&gt;/dev/null | sort -n | tail</code></pre></div>
+<hr>
+<p>How a fix works, and how to undo it: see <a href="../../docs/using-deecure.html#3-fix-a-problem">Fix a problem</a>. Every change DeeCure makes is listed in <strong>Activity</strong>, with <strong>Undo</strong> where it can be undone. Deleted files cannot come back, and DeeCure says so before you apply.</p>
+      <nav class="d-pager" aria-label="More pages"><a class="prev" href="../../docs/problems/01-battery-and-sleep.html"><small>Previous</small>Battery and sleep</a><a class="next" href="../../docs/problems/03-slow-or-frozen.html"><small>Next</small>Slow or frozen</a></nav>
+    </article>
+    <aside class="d-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#ubuntu-says-the-disk-is-full-or-low-on-space">Ubuntu says the disk is full or low on space</a></li><li><a href="#ubuntu-disk-filling-up-fast-when-will-it-be-full">Ubuntu disk filling up fast: when will it be full?</a></li><li><a href="#old-snap-versions-take-gigabytes-on-ubuntu">Old snap versions take gigabytes on Ubuntu</a></li><li><a href="#ubuntu-system-logs-too-big-varlogjournal-uses-gigabytes">Ubuntu system logs too big: /var/log/journal uses gigabytes</a></li><li><a href="#boot-is-full-on-ubuntu-and-updates-fail">/boot is full on Ubuntu, and updates fail</a></li><li><a href="#clean-the-apt-cache-trash-thumbnails-and-leftover-packages-on-ubuntu">Clean the APT cache, trash, thumbnails, and leftover packages on Ubuntu</a></li><li><a href="#docker-uses-too-much-disk-space-on-ubuntu">Docker uses too much disk space on Ubuntu</a></li><li><a href="#disk-has-free-space-but-ubuntu-says-it-is-full-inodes">Disk has free space but Ubuntu says it is full (inodes)</a></li></ul></aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../docs/">Documentation</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/docs/07-user-guide/problems/02-disk-space.md" rel="noopener">Edit this page on GitHub</a>
+        <a href="https://github.com/krisskad0/DeeCure/issues" rel="noopener">Report a problem</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+      </nav>
+      <p>DeeCure is free and open source, under the Apache 2.0 license. Ubuntu is a trademark of Canonical Ltd.; DeeCure is not made by Canonical.</p>
+    </div>
+  </footer>
+</body>
+</html>

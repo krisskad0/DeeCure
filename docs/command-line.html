@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use DeeCure from the command line · DeeCure docs</title>
+  <meta name="description" content="DeeCure has a command called deecure. It shows the same problems, history, and fixes as the window, in the Terminal. It is useful on a server with no…">
+  <link rel="canonical" href="https://krisskad0.github.io/DeeCure/docs/command-line.html">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563c9">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DeeCure">
+  <meta property="og:title" content="Use DeeCure from the command line · DeeCure docs">
+  <meta property="og:description" content="DeeCure has a command called deecure. It shows the same problems, history, and fixes as the window, in the Terminal. It is useful on a server with no…">
+  <meta property="og:url" content="https://krisskad0.github.io/DeeCure/docs/command-line.html">
+  <meta property="og:image" content="https://krisskad0.github.io/DeeCure/assets/og-image.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js" defer></script>
+</head>
+<body class="docs-body" data-root="../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="../" aria-label="DeeCure home">
+        <img src="../assets/icon-192.png" alt="" width="32" height="32">
+        <span>DeeCure</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../#features">Features</a></li>
+          <li><a href="../docs/use-cases/">Who it is for</a></li>
+          <li><a href="../docs/problems/">Problems</a></li>
+          <li><a href="../docs/" aria-current="page">Docs</a></li>
+          <li><a href="../#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small" href="https://github.com/krisskad0/DeeCure" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+        <a class="btn primary small" href="../#download">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap docs">
+    <button class="d-menu" type="button" aria-expanded="false" aria-controls="d-side">Menu</button><nav class="d-side" id="d-side" aria-label="Documentation"><div class="d-search"><label class="sr" for="d-q">Search the docs</label><input id="d-q" type="search" placeholder="Search: battery, docker, fan…" autocomplete="off"><ul class="d-results" hidden></ul></div><a class="d-home" href="../docs/">Documentation home</a><details class="d-group" open><summary>Start here</summary><ul><li><a href="../docs/install.html">Install, update, uninstall</a></li><li><a href="../docs/using-deecure.html">Using DeeCure</a></li><li><a href="../docs/command-line.html" aria-current="page">Command line</a></li><li><a href="../docs/testing-and-reporting.html">Test and report problems</a></li></ul></details><details class="d-group"><summary>Problems and fixes</summary><ul><li><a href="../docs/problems/">All problems</a></li><li><a href="../docs/problems/01-battery-and-sleep.html">Battery and sleep</a></li><li><a href="../docs/problems/02-disk-space.html">Disk space</a></li><li><a href="../docs/problems/03-slow-or-frozen.html">Slow or frozen</a></li><li><a href="../docs/problems/04-heat-and-fans.html">Heat and fans</a></li><li><a href="../docs/problems/05-updates-and-apt.html">Updates and apt</a></li><li><a href="../docs/problems/06-network-wifi-bluetooth.html">Wi-Fi, internet, Bluetooth</a></li><li><a href="../docs/problems/07-security-and-privacy.html">Security and privacy</a></li><li><a href="../docs/problems/08-services-jobs-and-time.html">Services, jobs, and time</a></li><li><a href="../docs/problems/09-developers-and-containers.html">Developers and Docker</a></li><li><a href="../docs/problems/10-drivers-kernel-and-firmware.html">Drivers, kernel, firmware</a></li><li><a href="../docs/problems/11-hardware-health.html">Hardware health</a></li></ul></details><details class="d-group"><summary>Who it is for</summary><ul><li><a href="../docs/use-cases/">Find your page</a></li><li><a href="../docs/use-cases/01-new-to-linux.html">New to Linux</a></li><li><a href="../docs/use-cases/02-laptop-owners.html">Laptop owners</a></li><li><a href="../docs/use-cases/03-developers.html">Developers</a></li><li><a href="../docs/use-cases/04-gamers-and-creators.html">Gamers and creators</a></li><li><a href="../docs/use-cases/05-looking-after-other-pcs.html">Family and office helpers</a></li><li><a href="../docs/use-cases/06-sysadmins-and-servers.html">Sysadmins and servers</a></li><li><a href="../docs/use-cases/07-security-and-privacy.html">Security and privacy</a></li></ul></details></nav>
+    <article class="doc">
+      <p class="d-crumbs"><a href="../docs/">Docs</a></p>
+      <h1>Use DeeCure from the command line</h1>
+<p>DeeCure has a command called <code>deecure</code>. It shows the same problems, history, and fixes as the window, in the Terminal. It is useful on a server with no desktop, over SSH, and in scripts.</p>
+<p>The <code>deecure</code> command comes with DeeCure. If you installed DeeCure, you already have it. To install DeeCure, see <a href="../docs/install.html">Install DeeCure</a>.</p>
+<h2 id="quick-start">Quick start<a class="anchor" href="#quick-start" aria-label="Link to this part">#</a></h2>
+<p>Open the Terminal and type these commands one by one:</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">deecure status          # the problems, most serious first
+deecure report          # a summary of the last 7 days
+deecure history         # what changed in the last 7 days
+deecure fix --list      # every fix DeeCure can make</code></pre></div>
+<p>Nothing here changes your computer. Only <code>deecure fix</code> and <code>deecure undo</code> make changes, and they always show a preview and ask first.</p>
+<h2 id="how-it-works">How it works<a class="anchor" href="#how-it-works" aria-label="Link to this part">#</a></h2>
+<ol><li>The DeeCure agent runs in the background as your user. It checks the computer every few minutes and keeps the history.</li><li>The <code>deecure</code> command asks the agent for its answers. It does not check the computer by itself.</li><li>So the agent must be running. It starts by itself when you log in. If it is not running, <code>deecure</code> says so and ends with exit code <code>1</code>.</li><li>A fix that needs admin rights asks for your password, the same as in the window.</li></ol>
+<p>To check the agent: <code>systemctl --user status deecure-agent</code>.</p>
+<h2 id="see-the-problems-deecure-status">See the problems: <code>deecure status</code><a class="anchor" href="#see-the-problems-deecure-status" aria-label="Link to this part">#</a></h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">deecure status</code></pre></div>
+<p>It lists every open problem, the most serious first. Each one has a level, a short title, a plain explanation, and its rule name.</p>
+<div class="code"><pre><code class="lang-text">$ deecure status
+DeeCure status · checked just now
+
+  i Info      Battery has lost some of its capacity
+              Battery BAT0 now holds 79.3% of the charge it held when new, so
+              it runs out sooner. This is normal wear. If it no longer lasts
+              long enough for you, think about replacing it.
+              power.battery_worn · BAT0
+
+1 problem: 0 critical, 0 warnings, 1 info.</code></pre></div>
+<ul><li>Each level has an icon and a word: <code>✗ Critical</code>, <code>! Warning</code>, and <code>i Info</code>. So you do not need colours to read it.</li><li>Colours show only in a real terminal. They never show when the <code>NO_COLOR</code> environment variable is set.</li><li>Right after the agent starts, it says it has not checked yet. It never says "No problems found" before the checks have run.</li></ul>
+<h2 id="see-what-changed-deecure-history">See what changed: <code>deecure history</code><a class="anchor" href="#see-what-changed-deecure-history" aria-label="Link to this part">#</a></h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">deecure history                     # the last 7 days, newest first
+deecure history --since 2d          # the last 2 days
+deecure history --since 2026-10-01  # since a date
+deecure history --kind packages     # only package changes
+deecure history --kind config --kind services</code></pre></div>
+<ul><li><code>--since</code> takes <code>30m</code>, <code>24h</code>, <code>7d</code>, <code>2w</code>, or a date like <code>2026-10-01</code>. The default is <code>7d</code>.</li><li><code>--kind</code> shows only one kind of change. You can give it more than once. The kinds are <code>packages</code>, <code>config</code>, <code>devices</code>, <code>system</code>, <code>services</code>, <code>crashes</code>, and <code>deecure</code>.</li><li>The changes are grouped by day. All packages from one <code>apt</code> run show as one line.</li></ul>
+<p>This is the first place to look when "something broke after a change": an update, a new driver, a changed setting file, or a new cron job.</p>
+<h2 id="get-a-summary-deecure-report">Get a summary: <code>deecure report</code><a class="anchor" href="#get-a-summary-deecure-report" aria-label="Link to this part">#</a></h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">deecure report                      # the last 7 days
+deecure report --since 30d          # the last 30 days
+deecure report --html report.html   # the same, as one file to share</code></pre></div>
+<p>The report has the health score and how it changed, the problems, what changed, each disk with "full in" days, and one tip.</p>
+<p>The HTML file works offline and prints well. Send it to the person who helps you with your computer. Check it first: it names your apps, disks, and devices.</p>
+<h2 id="fix-a-problem-deecure-fix">Fix a problem: <code>deecure fix</code><a class="anchor" href="#fix-a-problem-deecure-fix" aria-label="Link to this part">#</a></h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">deecure fix --list                          # every fix, and the target it needs
+deecure fix storage.free_space              # preview, then ask before it runs
+deecure fix services.restart cups.service   # a fix with a target
+deecure fix storage.empty_trash --yes       # run without the question</code></pre></div>
+<p>Step by step:</p>
+<ol><li>First, DeeCure makes a plan. It prints each step, the exact command, and what you can undo.</li><li>Then, it asks "Run these 2 steps? [y/N]". Nothing changes until you type <code>y</code>.</li><li>Then, it runs the steps. An admin step asks for your password once.</li><li>Last, it prints <code>✓</code> or <code>✗</code> for each step. Then it says "Saved as #12" and gives the command to undo it, such as <code>deecure undo 12</code>.</li></ol>
+<p><code>--yes</code> skips the question, but the preview is still printed. Use it only in scripts you trust.</p>
+<p>Some fixes need a target. <code>deecure fix --list</code> shows it in angle brackets, such as <code>services.restart &lt;unit&gt;</code>. Some examples:</p>
+<div class="table-wrap"><table><thead><tr><th>Fix</th><th>Target</th><th>Example</th></tr></thead><tbody><tr><td><code>services.restart</code></td><td>a service</td><td><code>deecure fix services.restart cups.service</code></td></tr><tr><td><code>services.disable</code></td><td>a service or a timer</td><td><code>deecure fix services.disable apt-daily.timer</code></td></tr><tr><td><code>processes.end</code></td><td>a process number and name</td><td><code>deecure fix processes.end 4211:node</code></td></tr><tr><td><code>power.set_profile</code></td><td>a power mode</td><td><code>deecure fix power.set_profile power-saver</code></td></tr><tr><td><code>power.set_turbo</code></td><td><code>on</code> or <code>off</code></td><td><code>deecure fix power.set_turbo off</code></td></tr></tbody></table></div>
+<h3 id="every-fix">Every fix (59)<a class="anchor" href="#every-fix" aria-label="Link to this part">#</a></h3><p>This list comes from the code of this version. <code>deecure fix --list</code> shows the same list for the version you have.</p><div class="table-wrap"><table><thead><tr><th>Area</th><th>Fix</th><th>Target</th><th>What it does</th></tr></thead><tbody><tr><td>Disk space</td><td><code>storage.free_space</code></td><td>-</td><td>Free up disk space</td></tr><tr><td>Disk space</td><td><code>storage.empty_trash</code></td><td>-</td><td>Empty Trash</td></tr><tr><td>Disk space</td><td><code>storage.clear_thumbnails</code></td><td>-</td><td>Clear thumbnail cache</td></tr><tr><td>Disk space</td><td><code>storage.clean_apt_cache</code></td><td>-</td><td>Clean APT package cache</td></tr><tr><td>Disk space</td><td><code>storage.remove_old_snap_revisions</code></td><td>-</td><td>Remove disabled snap revisions</td></tr><tr><td>Disk space</td><td><code>storage.vacuum_journal</code></td><td>-</td><td>Shrink the system log</td></tr><tr><td>Disk space</td><td><code>storage.prune_docker_images</code></td><td>-</td><td>Prune unused Docker images</td></tr><tr><td>Disk space</td><td><code>storage.prune_docker_build_cache</code></td><td>-</td><td>Clear Docker build cache</td></tr><tr><td>Packages</td><td><code>packages.autoremove</code></td><td>-</td><td>Remove packages no longer needed</td></tr><tr><td>Packages</td><td><code>packages.purge_residual_config</code></td><td>-</td><td>Remove leftover package settings</td></tr><tr><td>Security</td><td><code>security.install_security_updates</code></td><td>-</td><td>Install security updates</td></tr><tr><td>System</td><td><code>system.install_updates</code></td><td>-</td><td>Install all updates</td></tr><tr><td>Security</td><td><code>security.enable_firewall</code></td><td>-</td><td>Turn on the firewall</td></tr><tr><td>System</td><td><code>system.remove_old_kernels</code></td><td>-</td><td>Remove old kernels</td></tr><tr><td>Services</td><td><code>services.restart</code></td><td><code>unit</code></td><td>Restart a service</td></tr><tr><td>Services</td><td><code>services.disable</code></td><td><code>unit</code></td><td>Turn off a service</td></tr><tr><td>Services</td><td><code>services.enable</code></td><td><code>unit</code></td><td>Turn on a service</td></tr><tr><td>Services</td><td><code>services.disable_startup_app</code></td><td><code>app id</code></td><td>Stop an app from starting at login</td></tr><tr><td>Services</td><td><code>services.enable_startup_app</code></td><td><code>app id</code></td><td>Start an app at login</td></tr><tr><td>Processes</td><td><code>processes.end</code></td><td><code>pid:name</code></td><td>End a process</td></tr><tr><td>Power and battery</td><td><code>power.set_profile</code></td><td><code>power-saver|balanced|performance</code></td><td>Change the power mode</td></tr><tr><td>Power and battery</td><td><code>power.set_battery_action</code></td><td>-</td><td>Power off cleanly when the battery is empty</td></tr><tr><td>Power and battery</td><td><code>power.set_charge_limits</code></td><td><code>battery:start:stop</code></td><td>Change the battery charge limits</td></tr><tr><td>Power and battery</td><td><code>power.set_charge_mode</code></td><td><code>battery:mode</code></td><td>Change the battery charge mode</td></tr><tr><td>Power and battery</td><td><code>power.set_turbo</code></td><td><code>on|off</code></td><td>Turn CPU turbo on or off</td></tr><tr><td>Power and battery</td><td><code>power.set_device_wakeup</code></td><td><code>device|on|off</code></td><td>Allow or stop a device waking the computer</td></tr><tr><td>Power and battery</td><td><code>power.set_device_power_saving</code></td><td><code>device|on|off</code></td><td>Turn power saving on or off for a device</td></tr><tr><td>Power and battery</td><td><code>power.set_battery_cpu_limit</code></td><td><code>percent|off</code></td><td>Limit the CPU speed on battery</td></tr><tr><td>Power and battery</td><td><code>power.set_aspm_policy</code></td><td><code>policy|try|keep</code></td><td>Change the PCIe power saving policy</td></tr><tr><td>Power and battery</td><td><code>power.set_suspend_mode</code></td><td><code>mode|try|keep</code></td><td>Change the suspend type</td></tr><tr><td>Power and battery</td><td><code>power.set_lid_action</code></td><td><code>battery|power</code></td><td>Change what closing the lid does</td></tr><tr><td>Power and battery</td><td><code>power.set_battery_turbo</code></td><td><code>on|off</code></td><td>Turn turbo off on battery</td></tr><tr><td>Power and battery</td><td><code>power.set_battery_saver</code></td><td><code>on|off</code></td><td>Use Power saver on battery</td></tr><tr><td>Power and battery</td><td><code>power.save_when_away</code></td><td>-</td><td>Save power when you are away</td></tr><tr><td>Disk space</td><td><code>storage.cap_journal</code></td><td><code>megabytes|off</code></td><td>Cap the system log size</td></tr><tr><td>Disk space</td><td><code>storage.keep_fewer_snaps</code></td><td><code>count</code></td><td>Keep fewer old snap versions</td></tr><tr><td>Packages</td><td><code>packages.remove_unused_flatpaks</code></td><td><code>user|system</code></td><td>Remove unused Flatpak runtimes</td></tr><tr><td>System</td><td><code>system.raise_file_watches</code></td><td><code>value</code></td><td>Raise the file-watch limit</td></tr><tr><td>System</td><td><code>system.enable_zswap</code></td><td><code>on|off</code></td><td>Turn on compressed swap</td></tr><tr><td>Disk space</td><td><code>storage.set_disk_scheduler</code></td><td><code>disk|scheduler</code></td><td>Use a better scheduler for a hard disk</td></tr><tr><td>Packages</td><td><code>packages.finish_setup</code></td><td>-</td><td>Finish a broken package install</td></tr><tr><td>Packages</td><td><code>packages.install_driver</code></td><td><code>package</code></td><td>Install a driver package</td></tr><tr><td>System</td><td><code>system.rebuild_dkms</code></td><td><code>kernel</code></td><td>Rebuild extra drivers for a kernel</td></tr><tr><td>System</td><td><code>system.update_firmware</code></td><td><code>device id</code></td><td>Install a firmware update</td></tr><tr><td>System</td><td><code>system.update_deecure</code></td><td><code>version</code></td><td>Install the DeeCure update</td></tr><tr><td>System</td><td><code>system.set_auto_update</code></td><td><code>on|off</code></td><td>Install DeeCure updates automatically</td></tr><tr><td>Power and battery</td><td><code>power.set_keyboard_backlight</code></td><td><code>level</code></td><td>Change the keyboard backlight</td></tr><tr><td>Power and battery</td><td><code>power.set_radio</code></td><td><code>kind|on|off</code></td><td>Turn a radio on or off</td></tr><tr><td>Power and battery</td><td><code>power.set_wifi_power_save</code></td><td><code>uuid|on|off|default</code></td><td>Turn Wi-Fi power saving on or off</td></tr><tr><td>Docker</td><td><code>containers.start</code></td><td><code>container id</code></td><td>Start a Docker container</td></tr><tr><td>Docker</td><td><code>containers.stop</code></td><td><code>container id</code></td><td>Stop a Docker container</td></tr><tr><td>Docker</td><td><code>containers.restart</code></td><td><code>container id</code></td><td>Restart a Docker container</td></tr><tr><td>Docker</td><td><code>containers.remove_stopped</code></td><td>-</td><td>Remove stopped Docker containers</td></tr><tr><td>Docker</td><td><code>containers.remove_image</code></td><td><code>image id</code></td><td>Remove a Docker image</td></tr><tr><td>Docker</td><td><code>containers.remove_volume</code></td><td><code>volume name</code></td><td>Remove a Docker volume</td></tr><tr><td>Docker</td><td><code>containers.remove_network</code></td><td><code>network id</code></td><td>Remove a Docker network</td></tr><tr><td>Docker</td><td><code>containers.clean_up</code></td><td>-</td><td>Clean up Docker</td></tr><tr><td>Docker</td><td><code>containers.start_docker</code></td><td><code>now|boot</code></td><td>Start Docker</td></tr><tr><td>Docker</td><td><code>containers.stop_docker</code></td><td><code>now|boot</code></td><td>Stop Docker</td></tr></tbody></table></div>
+<h2 id="take-a-fix-back-deecure-undo">Take a fix back: <code>deecure undo</code><a class="anchor" href="#take-a-fix-back-deecure-undo" aria-label="Link to this part">#</a></h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">deecure history --fixes   # only DeeCure&#x27;s fixes, each with its number
+deecure undo 12           # take back fix number 12</code></pre></div>
+<p>Not every fix can be undone. For example, a deleted file in the Trash is gone. The preview always says this before you run a fix.</p>
+<h2 id="use-it-in-scripts-and-on-servers">Use it in scripts and on servers<a class="anchor" href="#use-it-in-scripts-and-on-servers" aria-label="Link to this part">#</a></h2>
+<p>Add <code>--json</code> to <code>status</code>, <code>history</code>, or <code>report</code> to get the raw data for scripts.</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash"># Count the critical problems
+deecure status --json | jq &#x27;[.findings[] | select(.severity == &quot;critical&quot;)] | length&#x27;
+
+# A daily report file, from cron
+0 8 * * * deecure report --since 24h --html &quot;$HOME/reports/deecure-$(date +\%F).html&quot;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Exit code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>It worked, whatever problems it found</td></tr><tr><td><code>1</code></td><td>It could not get an answer, for example because the agent is not running</td></tr><tr><td><code>2</code></td><td>Wrong options</td></tr></tbody></table></div>
+<p>Other options:</p>
+<ul><li><code>deecure --help</code>, and <code>deecure fix --help</code> for one command.</li><li><code>deecure --version</code> shows the version.</li><li><code>deecure --socket PATH</code> talks to an agent at another place. You only need this for development.</li></ul>
+      <nav class="d-pager" aria-label="More pages"><a class="prev" href="../docs/using-deecure.html"><small>Previous</small>Using DeeCure</a><a class="next" href="../docs/testing-and-reporting.html"><small>Next</small>Test and report problems</a></nav>
+    </article>
+    <aside class="d-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#quick-start">Quick start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#see-the-problems-deecure-status">See the problems: deecure status</a></li><li><a href="#see-what-changed-deecure-history">See what changed: deecure history</a></li><li><a href="#get-a-summary-deecure-report">Get a summary: deecure report</a></li><li><a href="#fix-a-problem-deecure-fix">Fix a problem: deecure fix</a></li><li><a href="#take-a-fix-back-deecure-undo">Take a fix back: deecure undo</a></li><li><a href="#use-it-in-scripts-and-on-servers">Use it in scripts and on servers</a></li></ul></aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <nav aria-label="Footer">
+        <a href="../">Home</a>
+        <a href="../docs/">Documentation</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/docs/07-user-guide/command-line.md" rel="noopener">Edit this page on GitHub</a>
+        <a href="https://github.com/krisskad0/DeeCure/issues" rel="noopener">Report a problem</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+      </nav>
+      <p>DeeCure is free and open source, under the Apache 2.0 license. Ubuntu is a trademark of Canonical Ltd.; DeeCure is not made by Canonical.</p>
+    </div>
+  </footer>
+</body>
+</html>

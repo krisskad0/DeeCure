@@ -201,6 +201,7 @@ summary::after { content: "+"; color: var(--accent); font-size: 24px; line-heigh
 details[open] summary::after { transform: rotate(45deg); }
 details p { margin: 10px 0 0; color: var(--ink-2); }
 
+.more { text-align: center; margin: 28px 0 0; }
 /* Footer */
 .foot { padding: 40px 0 48px; border-top: 1px solid var(--line); }
 .foot-in { display: grid; gap: 16px; justify-items: start; }

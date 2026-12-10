@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security and privacy problems on Ubuntu · DeeCure docs</title>
+  <meta name="description" content="The firewall, AppArmor, SSH, admin accounts, Secure Boot, CPU security flaws, and what your computer shares.">
+  <link rel="canonical" href="https://krisskad0.github.io/DeeCure/docs/problems/07-security-and-privacy.html">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563c9">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DeeCure">
+  <meta property="og:title" content="Security and privacy problems on Ubuntu · DeeCure docs">
+  <meta property="og:description" content="The firewall, AppArmor, SSH, admin accounts, Secure Boot, CPU security flaws, and what your computer shares.">
+  <meta property="og:url" content="https://krisskad0.github.io/DeeCure/docs/problems/07-security-and-privacy.html">
+  <meta property="og:image" content="https://krisskad0.github.io/DeeCure/assets/og-image.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../docs.css">
+  <script src="../../docs.js" defer></script>
+</head>
+<body class="docs-body" data-root="../../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../" aria-label="DeeCure home">
+        <img src="../../assets/icon-192.png" alt="" width="32" height="32">
+        <span>DeeCure</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../../#features">Features</a></li>
+          <li><a href="../../docs/use-cases/">Who it is for</a></li>
+          <li><a href="../../docs/problems/">Problems</a></li>
+          <li><a href="../../docs/" aria-current="page">Docs</a></li>
+          <li><a href="../../#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small" href="https://github.com/krisskad0/DeeCure" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+        <a class="btn primary small" href="../../#download">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap docs">
+    <button class="d-menu" type="button" aria-expanded="false" aria-controls="d-side">Menu</button><nav class="d-side" id="d-side" aria-label="Documentation"><div class="d-search"><label class="sr" for="d-q">Search the docs</label><input id="d-q" type="search" placeholder="Search: battery, docker, fan…" autocomplete="off"><ul class="d-results" hidden></ul></div><a class="d-home" href="../../docs/">Documentation home</a><details class="d-group"><summary>Start here</summary><ul><li><a href="../../docs/install.html">Install, update, uninstall</a></li><li><a href="../../docs/using-deecure.html">Using DeeCure</a></li><li><a href="../../docs/command-line.html">Command line</a></li><li><a href="../../docs/testing-and-reporting.html">Test and report problems</a></li></ul></details><details class="d-group" open><summary>Problems and fixes</summary><ul><li><a href="../../docs/problems/">All problems</a></li><li><a href="../../docs/problems/01-battery-and-sleep.html">Battery and sleep</a></li><li><a href="../../docs/problems/02-disk-space.html">Disk space</a></li><li><a href="../../docs/problems/03-slow-or-frozen.html">Slow or frozen</a></li><li><a href="../../docs/problems/04-heat-and-fans.html">Heat and fans</a></li><li><a href="../../docs/problems/05-updates-and-apt.html">Updates and apt</a></li><li><a href="../../docs/problems/06-network-wifi-bluetooth.html">Wi-Fi, internet, Bluetooth</a></li><li><a href="../../docs/problems/07-security-and-privacy.html" aria-current="page">Security and privacy</a></li><li><a href="../../docs/problems/08-services-jobs-and-time.html">Services, jobs, and time</a></li><li><a href="../../docs/problems/09-developers-and-containers.html">Developers and Docker</a></li><li><a href="../../docs/problems/10-drivers-kernel-and-firmware.html">Drivers, kernel, firmware</a></li><li><a href="../../docs/problems/11-hardware-health.html">Hardware health</a></li></ul></details><details class="d-group"><summary>Who it is for</summary><ul><li><a href="../../docs/use-cases/">Find your page</a></li><li><a href="../../docs/use-cases/01-new-to-linux.html">New to Linux</a></li><li><a href="../../docs/use-cases/02-laptop-owners.html">Laptop owners</a></li><li><a href="../../docs/use-cases/03-developers.html">Developers</a></li><li><a href="../../docs/use-cases/04-gamers-and-creators.html">Gamers and creators</a></li><li><a href="../../docs/use-cases/05-looking-after-other-pcs.html">Family and office helpers</a></li><li><a href="../../docs/use-cases/06-sysadmins-and-servers.html">Sysadmins and servers</a></li><li><a href="../../docs/use-cases/07-security-and-privacy.html">Security and privacy</a></li></ul></details></nav>
+    <article class="doc">
+      <p class="d-crumbs"><a href="../../docs/">Docs</a> › <a href="../../docs/problems/index.html">Problems and fixes</a></p>
+      <h1>Security and privacy problems on Ubuntu</h1>
+<p>The firewall, AppArmor, SSH, admin accounts, Secure Boot, CPU security flaws, and what your computer shares.</p>
+<h2 id="is-the-ubuntu-firewall-on-turn-on-the-firewall">Is the Ubuntu firewall on? Turn on the firewall<a class="anchor" href="#is-the-ubuntu-firewall-on-turn-on-the-firewall" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> you do not know if your computer blocks connections from the network. On Ubuntu desktop, the firewall (<code>ufw</code>) is off by default.</p>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"The firewall is off"</strong>. <strong>Security › Firewall</strong> shows its state and rules.</p>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>Click <strong>Fix</strong> on the warning in <strong>Overview › Issues</strong>, or <strong>Turn on…</strong> in <strong>Security › Firewall</strong>.</li><li>DeeCure shows the exact command (<code>ufw enable</code>) before it runs. Enter your password once.</li><li>DeeCure checks again. You can undo it from <strong>Activity</strong>.</li></ol>
+<p><strong>By hand:</strong> <code>sudo ufw status verbose</code>, then <code>sudo ufw enable</code>.</p>
+<h2 id="apparmor-is-off-on-ubuntu">AppArmor is off on Ubuntu<a class="anchor" href="#apparmor-is-off-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> apps run without the sandbox Ubuntu normally gives them.</p>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"AppArmor is off"</strong>. In Expert, the <strong>Security</strong> page shows the AppArmor state of every running process: enforced, warn-only, or not confined.</p>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Turn AppArmor back on by hand.</p>
+<p><strong>By hand:</strong> <code>sudo aa-status</code>, then <code>sudo systemctl enable --now apparmor</code>.</p>
+<h2 id="ssh-lets-root-sign-in-with-a-password">SSH lets root sign in with a password<a class="anchor" href="#ssh-lets-root-sign-in-with-a-password" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> a server or desktop with the SSH server on, where <code>root</code> can sign in with a password.</p>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"SSH lets root sign in with a password"</strong>. The <strong>Security</strong> page (Expert view) lists the SSH server settings that weaken it. <strong>Accounts › SSH Keys</strong> lists the keys allowed to sign in.</p>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Change the setting by hand.</p>
+<p><strong>By hand:</strong> set <code>PermitRootLogin prohibit-password</code> (or <code>no</code>) in <code>/etc/ssh/sshd_config</code>, then <code>sudo systemctl restart ssh</code>.</p>
+<h2 id="another-account-has-admin-sudo-rights-on-ubuntu">Another account has admin (sudo) rights on Ubuntu<a class="anchor" href="#another-account-has-admin-sudo-rights-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"Another account has full admin power"</strong>. <strong>Accounts › Users and Groups</strong> lists who may use <code>sudo</code>. <strong>Accounts › Sign-ins</strong> shows the sign-ins and <code>sudo</code> use of the last 30 days.</p>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and shows who. Remove the right by hand if it is not expected.</p>
+<p><strong>By hand:</strong> <code>getent group sudo</code>, then <code>sudo deluser NAME sudo</code>.</p>
+<h2 id="secure-boot-is-off-on-ubuntu">Secure Boot is off on Ubuntu<a class="anchor" href="#secure-boot-is-off-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"Secure Boot is off"</strong>. In Expert, <strong>Hardware › Firmware</strong> shows the firmware security level and each check behind it, the Secure Boot keys you added (MOK), and the TPM.</p>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Secure Boot is turned on in the computer's firmware (BIOS) settings.</p>
+<p><strong>By hand:</strong> <code>mokutil --sb-state</code></p>
+<h2 id="a-cpu-security-flaw-is-not-protected-on-ubuntu">A CPU security flaw is not protected on Ubuntu<a class="anchor" href="#a-cpu-security-flaw-is-not-protected-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"A processor security flaw is not protected"</strong>. <strong>Security › Vulnerabilities</strong> lists each known CPU flaw and whether it is fixed, and the microcode version loaded.</p>
+<p><strong>Fix it with DeeCure:</strong> install the waiting updates (microcode and kernel) in <strong>Apps &amp; Updates › Updates</strong>, then restart.</p>
+<p><strong>By hand:</strong> <code>grep . /sys/devices/system/cpu/vulnerabilities/*</code></p>
+<h2 id="which-apps-use-my-camera-and-microphone-on-ubuntu">Which apps use my camera and microphone on Ubuntu?<a class="anchor" href="#which-apps-use-my-camera-and-microphone-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> <strong>Privacy › Device Access</strong> shows when the microphone, camera, or screen sharing is in use, and by which app. <strong>Privacy › App Permissions</strong> shows snap and Flatpak permissions.</p>
+<h2 id="ubuntu-sends-my-list-of-installed-packages-every-week">Ubuntu sends my list of installed packages every week<a class="anchor" href="#ubuntu-sends-my-list-of-installed-packages-every-week" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> the "popularity contest" was turned on during install.</p>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"Your list of installed packages is sent to Ubuntu every week."</strong> <strong>Privacy › Privacy Settings</strong> shows what is shared.</p>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Turn it off by hand if you do not want to share.</p>
+<p><strong>By hand:</strong> <code>sudo dpkg-reconfigure popularity-contest</code>, or <code>sudo apt purge popularity-contest</code>.</p>
+<h2 id="a-container-is-open-to-every-network">A container is open to every network<a class="anchor" href="#a-container-is-open-to-every-network" aria-label="Link to this part">#</a></h2>
+<p>See <a href="../../docs/problems/09-developers-and-containers.html#a-docker-container-is-open-to-the-internet">A Docker container is open to the internet</a>.</p>
+<hr>
+<p>How a fix works, and how to undo it: see <a href="../../docs/using-deecure.html#3-fix-a-problem">Fix a problem</a>. Every change DeeCure makes is listed in <strong>Activity</strong>, with <strong>Undo</strong> where it can be undone.</p>
+      <nav class="d-pager" aria-label="More pages"><a class="prev" href="../../docs/problems/06-network-wifi-bluetooth.html"><small>Previous</small>Wi-Fi, internet, Bluetooth</a><a class="next" href="../../docs/problems/08-services-jobs-and-time.html"><small>Next</small>Services, jobs, and time</a></nav>
+    </article>
+    <aside class="d-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#is-the-ubuntu-firewall-on-turn-on-the-firewall">Is the Ubuntu firewall on? Turn on the firewall</a></li><li><a href="#apparmor-is-off-on-ubuntu">AppArmor is off on Ubuntu</a></li><li><a href="#ssh-lets-root-sign-in-with-a-password">SSH lets root sign in with a password</a></li><li><a href="#another-account-has-admin-sudo-rights-on-ubuntu">Another account has admin (sudo) rights on Ubuntu</a></li><li><a href="#secure-boot-is-off-on-ubuntu">Secure Boot is off on Ubuntu</a></li><li><a href="#a-cpu-security-flaw-is-not-protected-on-ubuntu">A CPU security flaw is not protected on Ubuntu</a></li><li><a href="#which-apps-use-my-camera-and-microphone-on-ubuntu">Which apps use my camera and microphone on Ubuntu?</a></li><li><a href="#ubuntu-sends-my-list-of-installed-packages-every-week">Ubuntu sends my list of installed packages every week</a></li><li><a href="#a-container-is-open-to-every-network">A container is open to every network</a></li></ul></aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../docs/">Documentation</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/docs/07-user-guide/problems/07-security-and-privacy.md" rel="noopener">Edit this page on GitHub</a>
+        <a href="https://github.com/krisskad0/DeeCure/issues" rel="noopener">Report a problem</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+      </nav>
+      <p>DeeCure is free and open source, under the Apache 2.0 license. Ubuntu is a trademark of Canonical Ltd.; DeeCure is not made by Canonical.</p>
+    </div>
+  </footer>
+</body>
+</html>

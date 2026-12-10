@@ -1,8 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://krisskad0.github.io/DeeCure/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://krisskad0.github.io/DeeCure/</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/install.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/using-deecure.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/command-line.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/testing-and-reporting.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/01-battery-and-sleep.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/02-disk-space.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/03-slow-or-frozen.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/04-heat-and-fans.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/05-updates-and-apt.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/06-network-wifi-bluetooth.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/07-security-and-privacy.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/08-services-jobs-and-time.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/09-developers-and-containers.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/10-drivers-kernel-and-firmware.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/problems/11-hardware-health.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/use-cases/</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/use-cases/01-new-to-linux.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/use-cases/02-laptop-owners.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/use-cases/03-developers.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/use-cases/04-gamers-and-creators.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/use-cases/05-looking-after-other-pcs.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/use-cases/06-sysadmins-and-servers.html</loc></url>
+  <url><loc>https://krisskad0.github.io/DeeCure/docs/use-cases/07-security-and-privacy.html</loc></url>
 </urlset>

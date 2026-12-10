@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi, internet, and Bluetooth problems on Ubuntu · DeeCure docs</title>
+  <meta name="description" content="No internet, weak or dropping Wi-Fi, a slow network, which app uses the internet, and Bluetooth.">
+  <link rel="canonical" href="https://krisskad0.github.io/DeeCure/docs/problems/06-network-wifi-bluetooth.html">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563c9">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DeeCure">
+  <meta property="og:title" content="Wi-Fi, internet, and Bluetooth problems on Ubuntu · DeeCure docs">
+  <meta property="og:description" content="No internet, weak or dropping Wi-Fi, a slow network, which app uses the internet, and Bluetooth.">
+  <meta property="og:url" content="https://krisskad0.github.io/DeeCure/docs/problems/06-network-wifi-bluetooth.html">
+  <meta property="og:image" content="https://krisskad0.github.io/DeeCure/assets/og-image.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../docs.css">
+  <script src="../../docs.js" defer></script>
+</head>
+<body class="docs-body" data-root="../../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../" aria-label="DeeCure home">
+        <img src="../../assets/icon-192.png" alt="" width="32" height="32">
+        <span>DeeCure</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../../#features">Features</a></li>
+          <li><a href="../../docs/use-cases/">Who it is for</a></li>
+          <li><a href="../../docs/problems/">Problems</a></li>
+          <li><a href="../../docs/" aria-current="page">Docs</a></li>
+          <li><a href="../../#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small" href="https://github.com/krisskad0/DeeCure" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+        <a class="btn primary small" href="../../#download">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap docs">
+    <button class="d-menu" type="button" aria-expanded="false" aria-controls="d-side">Menu</button><nav class="d-side" id="d-side" aria-label="Documentation"><div class="d-search"><label class="sr" for="d-q">Search the docs</label><input id="d-q" type="search" placeholder="Search: battery, docker, fan…" autocomplete="off"><ul class="d-results" hidden></ul></div><a class="d-home" href="../../docs/">Documentation home</a><details class="d-group"><summary>Start here</summary><ul><li><a href="../../docs/install.html">Install, update, uninstall</a></li><li><a href="../../docs/using-deecure.html">Using DeeCure</a></li><li><a href="../../docs/command-line.html">Command line</a></li><li><a href="../../docs/testing-and-reporting.html">Test and report problems</a></li></ul></details><details class="d-group" open><summary>Problems and fixes</summary><ul><li><a href="../../docs/problems/">All problems</a></li><li><a href="../../docs/problems/01-battery-and-sleep.html">Battery and sleep</a></li><li><a href="../../docs/problems/02-disk-space.html">Disk space</a></li><li><a href="../../docs/problems/03-slow-or-frozen.html">Slow or frozen</a></li><li><a href="../../docs/problems/04-heat-and-fans.html">Heat and fans</a></li><li><a href="../../docs/problems/05-updates-and-apt.html">Updates and apt</a></li><li><a href="../../docs/problems/06-network-wifi-bluetooth.html" aria-current="page">Wi-Fi, internet, Bluetooth</a></li><li><a href="../../docs/problems/07-security-and-privacy.html">Security and privacy</a></li><li><a href="../../docs/problems/08-services-jobs-and-time.html">Services, jobs, and time</a></li><li><a href="../../docs/problems/09-developers-and-containers.html">Developers and Docker</a></li><li><a href="../../docs/problems/10-drivers-kernel-and-firmware.html">Drivers, kernel, firmware</a></li><li><a href="../../docs/problems/11-hardware-health.html">Hardware health</a></li></ul></details><details class="d-group"><summary>Who it is for</summary><ul><li><a href="../../docs/use-cases/">Find your page</a></li><li><a href="../../docs/use-cases/01-new-to-linux.html">New to Linux</a></li><li><a href="../../docs/use-cases/02-laptop-owners.html">Laptop owners</a></li><li><a href="../../docs/use-cases/03-developers.html">Developers</a></li><li><a href="../../docs/use-cases/04-gamers-and-creators.html">Gamers and creators</a></li><li><a href="../../docs/use-cases/05-looking-after-other-pcs.html">Family and office helpers</a></li><li><a href="../../docs/use-cases/06-sysadmins-and-servers.html">Sysadmins and servers</a></li><li><a href="../../docs/use-cases/07-security-and-privacy.html">Security and privacy</a></li></ul></details></nav>
+    <article class="doc">
+      <p class="d-crumbs"><a href="../../docs/">Docs</a> › <a href="../../docs/problems/index.html">Problems and fixes</a></p>
+      <h1>Wi-Fi, internet, and Bluetooth problems on Ubuntu</h1>
+<p>No internet, weak or dropping Wi-Fi, a slow network, which app uses the internet, and Bluetooth.</p>
+<h2 id="ubuntu-wi-fi-connected-but-no-internet">Ubuntu Wi-Fi connected but no internet<a class="anchor" href="#ubuntu-wi-fi-connected-but-no-internet" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> the Wi-Fi icon shows connected, but websites do not load.</p>
+<p><strong>Why it happens:</strong> the problem is past your computer: the router, the gateway, or DNS (the service that turns names into addresses).</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"Connected, but the internet does not answer"</strong>, or <strong>"Not connected to a network"</strong>.</li><li><strong>Diagnostics › Network Test</strong> checks each step in order (the link, the gateway, DNS, the internet) and says where it breaks.</li><li><strong>Network › DNS &amp; VPN</strong> shows which DNS server answers, how fast, and any VPN routes.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> run <strong>Diagnostics › Network Test</strong> and follow the step it names. When it is the router or the provider, DeeCure says so, so you do not waste time on the laptop.</p>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">ping -c3 1.1.1.1              # does the internet answer?
+resolvectl query ubuntu.com   # does DNS work?
+ip route                      # which gateway is used</code></pre></div>
+<h2 id="ubuntu-wi-fi-is-weak-or-keeps-disconnecting">Ubuntu Wi-Fi is weak or keeps disconnecting<a class="anchor" href="#ubuntu-wi-fi-is-weak-or-keeps-disconnecting" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> Wi-Fi drops every few minutes, after sleep, or far from the router.</p>
+<p><strong>Why it happens:</strong> a weak signal, Wi-Fi power saving that puts the card to sleep, or a driver problem after a kernel update.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"The Wi-Fi signal is weak"</strong> with the signal in dBm, and warns when a network link has errors.</li><li><strong>Network › Interfaces</strong> shows the signal and noise in dBm, the band and channel, the link speed, how often the link went down, and errors and dropped packets.</li></ul>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>In <strong>Power › Power Profile › Power controls</strong> (Expert view), turn <strong>Wi-Fi power saving</strong> off. It is kept after a restart.</li><li>If the signal is weak, move closer to the router or change the band (5 GHz is faster, 2.4 GHz reaches further).</li></ol>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">nmcli dev wifi                # signal and channel
+iw dev                        # adapter name
+# Wi-Fi power saving off (2 = off):
+printf &#x27;[connection]\nwifi.powersave = 2\n&#x27; | sudo tee /etc/NetworkManager/conf.d/wifi-powersave.conf
+sudo systemctl restart NetworkManager</code></pre></div>
+<p><strong>Limits:</strong> some Wi-Fi drops come from driver bugs in a new kernel. No app can fix those. Try the older kernel from the boot menu, and wait for a fixed update.</p>
+<h2 id="ubuntu-internet-is-slow-or-loses-packets">Ubuntu internet is slow or loses packets<a class="anchor" href="#ubuntu-internet-is-slow-or-loses-packets" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li><strong>Diagnostics › Network Test</strong> says when "the network works, but it is slow or loses packets".</li><li><strong>Network › Interfaces</strong> shows errors, dropped packets, and TCP resends.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> use the result to decide between the Wi-Fi signal (see above), the cable, or the provider.</p>
+<h2 id="which-app-is-using-my-internet-on-ubuntu">Which app is using my internet on Ubuntu?<a class="anchor" href="#which-app-is-using-my-internet-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> <strong>Network › Traffic</strong> shows the download and upload of each app, now and over 24 hours, 7 days, and 30 days.</p>
+<p><strong>Fix it with DeeCure:</strong> close the app, or end it in <strong>Processes</strong>.</p>
+<p><strong>By hand:</strong> <code>sudo nethogs</code></p>
+<h2 id="bluetooth-is-not-working-on-ubuntu">Bluetooth is not working on Ubuntu<a class="anchor" href="#bluetooth-is-not-working-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> headphones will not connect, or connect but do not play, often after an update or after sleep.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li><strong>Hardware › All Parts</strong> shows the Bluetooth adapters, and the Bluetooth devices that are connected.</li><li><strong>Power › Power Profile › Power controls</strong> (Expert view) shows whether the Bluetooth radio is on.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> if the Bluetooth radio is off, turn it on in <strong>Power › Power Profile › Power controls</strong> (Expert view).</p>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">rfkill list                     # is Bluetooth blocked?
+bluetoothctl show               # is the adapter powered?
+systemctl status bluetooth
+# Remove the device, then pair it again:
+bluetoothctl remove AA:BB:CC:DD:EE:FF</code></pre></div>
+<p><strong>Limits:</strong> DeeCure does not yet find why a Bluetooth connection fails. It shows the adapter, the devices, and firmware crashes (see <a href="../../docs/problems/10-drivers-kernel-and-firmware.html#wi-fi-or-bluetooth-firmware-crashed-on-ubuntu">device firmware crashed</a>).</p>
+<hr>
+<p>How a fix works, and how to undo it: see <a href="../../docs/using-deecure.html#3-fix-a-problem">Fix a problem</a>. Every change DeeCure makes is listed in <strong>Activity</strong>, with <strong>Undo</strong> where it can be undone.</p>
+      <nav class="d-pager" aria-label="More pages"><a class="prev" href="../../docs/problems/05-updates-and-apt.html"><small>Previous</small>Updates and apt</a><a class="next" href="../../docs/problems/07-security-and-privacy.html"><small>Next</small>Security and privacy</a></nav>
+    </article>
+    <aside class="d-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#ubuntu-wi-fi-connected-but-no-internet">Ubuntu Wi-Fi connected but no internet</a></li><li><a href="#ubuntu-wi-fi-is-weak-or-keeps-disconnecting">Ubuntu Wi-Fi is weak or keeps disconnecting</a></li><li><a href="#ubuntu-internet-is-slow-or-loses-packets">Ubuntu internet is slow or loses packets</a></li><li><a href="#which-app-is-using-my-internet-on-ubuntu">Which app is using my internet on Ubuntu?</a></li><li><a href="#bluetooth-is-not-working-on-ubuntu">Bluetooth is not working on Ubuntu</a></li></ul></aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../docs/">Documentation</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/docs/07-user-guide/problems/06-network-wifi-bluetooth.md" rel="noopener">Edit this page on GitHub</a>
+        <a href="https://github.com/krisskad0/DeeCure/issues" rel="noopener">Report a problem</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+      </nav>
+      <p>DeeCure is free and open source, under the Apache 2.0 license. Ubuntu is a trademark of Canonical Ltd.; DeeCure is not made by Canonical.</p>
+    </div>
+  </footer>
+</body>
+</html>

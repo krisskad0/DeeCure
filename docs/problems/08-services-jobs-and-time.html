@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Services, scheduled jobs, printing, and the clock on Ubuntu · DeeCure docs</title>
+  <meta name="description" content="Failed services, restart loops, scheduled jobs that did not run, a stuck printer, and a wrong clock.">
+  <link rel="canonical" href="https://krisskad0.github.io/DeeCure/docs/problems/08-services-jobs-and-time.html">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563c9">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DeeCure">
+  <meta property="og:title" content="Services, scheduled jobs, printing, and the clock on Ubuntu · DeeCure docs">
+  <meta property="og:description" content="Failed services, restart loops, scheduled jobs that did not run, a stuck printer, and a wrong clock.">
+  <meta property="og:url" content="https://krisskad0.github.io/DeeCure/docs/problems/08-services-jobs-and-time.html">
+  <meta property="og:image" content="https://krisskad0.github.io/DeeCure/assets/og-image.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../docs.css">
+  <script src="../../docs.js" defer></script>
+</head>
+<body class="docs-body" data-root="../../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../" aria-label="DeeCure home">
+        <img src="../../assets/icon-192.png" alt="" width="32" height="32">
+        <span>DeeCure</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../../#features">Features</a></li>
+          <li><a href="../../docs/use-cases/">Who it is for</a></li>
+          <li><a href="../../docs/problems/">Problems</a></li>
+          <li><a href="../../docs/" aria-current="page">Docs</a></li>
+          <li><a href="../../#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small" href="https://github.com/krisskad0/DeeCure" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+        <a class="btn primary small" href="../../#download">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap docs">
+    <button class="d-menu" type="button" aria-expanded="false" aria-controls="d-side">Menu</button><nav class="d-side" id="d-side" aria-label="Documentation"><div class="d-search"><label class="sr" for="d-q">Search the docs</label><input id="d-q" type="search" placeholder="Search: battery, docker, fan…" autocomplete="off"><ul class="d-results" hidden></ul></div><a class="d-home" href="../../docs/">Documentation home</a><details class="d-group"><summary>Start here</summary><ul><li><a href="../../docs/install.html">Install, update, uninstall</a></li><li><a href="../../docs/using-deecure.html">Using DeeCure</a></li><li><a href="../../docs/command-line.html">Command line</a></li><li><a href="../../docs/testing-and-reporting.html">Test and report problems</a></li></ul></details><details class="d-group" open><summary>Problems and fixes</summary><ul><li><a href="../../docs/problems/">All problems</a></li><li><a href="../../docs/problems/01-battery-and-sleep.html">Battery and sleep</a></li><li><a href="../../docs/problems/02-disk-space.html">Disk space</a></li><li><a href="../../docs/problems/03-slow-or-frozen.html">Slow or frozen</a></li><li><a href="../../docs/problems/04-heat-and-fans.html">Heat and fans</a></li><li><a href="../../docs/problems/05-updates-and-apt.html">Updates and apt</a></li><li><a href="../../docs/problems/06-network-wifi-bluetooth.html">Wi-Fi, internet, Bluetooth</a></li><li><a href="../../docs/problems/07-security-and-privacy.html">Security and privacy</a></li><li><a href="../../docs/problems/08-services-jobs-and-time.html" aria-current="page">Services, jobs, and time</a></li><li><a href="../../docs/problems/09-developers-and-containers.html">Developers and Docker</a></li><li><a href="../../docs/problems/10-drivers-kernel-and-firmware.html">Drivers, kernel, firmware</a></li><li><a href="../../docs/problems/11-hardware-health.html">Hardware health</a></li></ul></details><details class="d-group"><summary>Who it is for</summary><ul><li><a href="../../docs/use-cases/">Find your page</a></li><li><a href="../../docs/use-cases/01-new-to-linux.html">New to Linux</a></li><li><a href="../../docs/use-cases/02-laptop-owners.html">Laptop owners</a></li><li><a href="../../docs/use-cases/03-developers.html">Developers</a></li><li><a href="../../docs/use-cases/04-gamers-and-creators.html">Gamers and creators</a></li><li><a href="../../docs/use-cases/05-looking-after-other-pcs.html">Family and office helpers</a></li><li><a href="../../docs/use-cases/06-sysadmins-and-servers.html">Sysadmins and servers</a></li><li><a href="../../docs/use-cases/07-security-and-privacy.html">Security and privacy</a></li></ul></details></nav>
+    <article class="doc">
+      <p class="d-crumbs"><a href="../../docs/">Docs</a> › <a href="../../docs/problems/index.html">Problems and fixes</a></p>
+      <h1>Services, scheduled jobs, printing, and the clock on Ubuntu</h1>
+<p>Failed services, restart loops, scheduled jobs that did not run, a stuck printer, and a wrong clock.</p>
+<h2 id="a-service-failed-on-ubuntu">A service failed on Ubuntu<a class="anchor" href="#a-service-failed-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> something stopped working in the background (printing, sharing, a database, a VPN), or a "failed" line appears during boot.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns that a service has stopped working, and names it.</li><li><strong>Services › System Services</strong> shows every service with its state, CPU time, memory, and restarts.</li><li><strong>Logs › Journal</strong> shows the service's recent log lines.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> click <strong>Fix</strong> on the warning in <strong>Overview › Issues</strong> to restart the service, or <strong>Restart</strong> in <strong>Services › System Services</strong>. DeeCure checks again after the restart.</p>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">systemctl --failed
+journalctl -u NAME -b
+sudo systemctl restart NAME</code></pre></div>
+<h2 id="a-service-keeps-restarting-on-ubuntu">A service keeps restarting on Ubuntu<a class="anchor" href="#a-service-keeps-restarting-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> a service starts, crashes, and starts again, often using CPU and filling the log.</p>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns that the service keeps restarting, with the number of restarts. <strong>Services › System Services</strong> shows its restarts and its unit file, including local overrides.</p>
+<p><strong>Fix it with DeeCure:</strong> read its log in <strong>Logs › Journal</strong> to see why it crashes. Stop or restart it from <strong>Services</strong>.</p>
+<p><strong>By hand:</strong> <code>systemctl status NAME</code> and <code>journalctl -u NAME -n 50</code>.</p>
+<h2 id="a-cron-job-or-timer-did-not-run-on-ubuntu">A cron job or timer did not run on Ubuntu<a class="anchor" href="#a-cron-job-or-timer-did-not-run-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> a backup, a script, or a clean-up that should run every night did not.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns that a scheduled job failed, and names it.</li><li><strong>Scheduled Jobs › All Jobs</strong> lists cron jobs, systemd timers, anacron, and <code>at</code> jobs, with every run of the last 7 days and its result.</li><li><strong>Scheduled Jobs › Calendar</strong> shows when each job runs next.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> click <strong>Fix</strong> on the warning to run the job's service again, then check its result in Scheduled Jobs.</p>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">systemctl list-timers
+crontab -l
+journalctl -u cron --since today</code></pre></div>
+<h2 id="a-cron-job-or-timer-i-do-not-know-keeps-running-on-ubuntu">A cron job or timer I do not know keeps running on Ubuntu<a class="anchor" href="#a-cron-job-or-timer-i-do-not-know-keeps-running-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> something starts and stops by itself on a schedule. The fan spins up at the same time every hour, the disk gets busy at night, or a process you do not know shows up for a minute and then goes away.</p>
+<p><strong>Why it happens:</strong> Ubuntu and your apps add scheduled jobs. Most of them are normal: <code>apt-daily</code> checks for updates, <code>fstrim</code> trims the SSD once a week, <code>logrotate</code> and <code>man-db</code> tidy up files. But a job can also come from a program you installed, a script you added long ago, or, rarely, from someone who got into the computer.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ol><li><strong>Scheduled Jobs › All Jobs</strong> lists every cron job, systemd timer, anacron job, and <code>at</code> job in one place, with its schedule and the command it runs.</li><li><strong>Scheduled Jobs › Calendar</strong> shows <strong>Job runs by hour</strong> for the last 7 days. So you can match a job with the time the fan spins up.</li><li>The same page shows <strong>Next 24 hours</strong>: when each job runs next.</li><li><strong>Activity</strong> shows when a job was added or changed. A new file in <code>/etc/cron.d</code>, a change to your crontab, or a new timer in <code>/etc/systemd/system</code> is listed with the date, and with the changed lines for small text files.</li></ol>
+<p><strong>Fix it with DeeCure:</strong></p>
+<ol><li>First, find out what the job does. The command it runs is in the job list. Search the name of a timer before you turn it off: many are part of Ubuntu.</li><li>To stop a timer, use the command line: <code>deecure fix services.disable NAME.timer</code>. DeeCure shows a preview and asks for your password. You can undo it in <strong>Activity</strong>.</li><li>To stop a cron job, remove its line by hand (see below). DeeCure shows the change in <strong>Activity</strong> afterwards.</li><li>If you did not add a job and it runs a strange command, do not only delete it. Treat it as a possible break-in: see <a href="../../docs/problems/07-security-and-privacy.html">security and privacy</a>.</li></ol>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">systemctl list-timers --all     # every timer, and when it runs next
+crontab -l                      # your own cron jobs
+sudo ls /etc/cron.d /var/spool/cron/crontabs
+crontab -e                      # edit your cron jobs
+sudo systemctl disable --now NAME.timer</code></pre></div>
+<p><strong>Limits:</strong> cron does not record whether a job worked, only that it started. In the app, there is no button yet to turn off a timer or a cron job; use the command line.</p>
+<h2 id="ubuntu-clock-is-wrong-or-time-sync-is-off">Ubuntu clock is wrong, or time sync is off<a class="anchor" href="#ubuntu-clock-is-wrong-or-time-sync-is-off" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> the clock is a few minutes off, or websites show certificate errors.</p>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"The clock is not in sync"</strong> or <strong>"Time sync is off"</strong>. <strong>Operating System › Kernel</strong> (Expert view) shows the time server and the clock offset.</p>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Turn time sync on by hand.</p>
+<p><strong>By hand:</strong> <code>timedatectl</code>, then <code>sudo timedatectl set-ntp true</code>.</p>
+<h2 id="ubuntu-printer-is-stuck-or-not-printing">Ubuntu printer is stuck or not printing<a class="anchor" href="#ubuntu-printer-is-stuck-or-not-printing" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> jobs wait in the queue forever.</p>
+<p><strong>Find it in DeeCure:</strong> <strong>Devices › Ports &amp; Devices</strong> (Expert view) shows each printer's queue, its state, and its last error.</p>
+<p><strong>Fix it with DeeCure:</strong> restart the print service (<code>cups</code>) in <strong>Services › System Services</strong>.</p>
+<p><strong>By hand:</strong> <code>lpstat -t</code>, then <code>sudo systemctl restart cups</code>.</p>
+<hr>
+<p>How a fix works, and how to undo it: see <a href="../../docs/using-deecure.html#3-fix-a-problem">Fix a problem</a>. Every change DeeCure makes is listed in <strong>Activity</strong>, with <strong>Undo</strong> where it can be undone.</p>
+      <nav class="d-pager" aria-label="More pages"><a class="prev" href="../../docs/problems/07-security-and-privacy.html"><small>Previous</small>Security and privacy</a><a class="next" href="../../docs/problems/09-developers-and-containers.html"><small>Next</small>Developers and Docker</a></nav>
+    </article>
+    <aside class="d-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#a-service-failed-on-ubuntu">A service failed on Ubuntu</a></li><li><a href="#a-service-keeps-restarting-on-ubuntu">A service keeps restarting on Ubuntu</a></li><li><a href="#a-cron-job-or-timer-did-not-run-on-ubuntu">A cron job or timer did not run on Ubuntu</a></li><li><a href="#a-cron-job-or-timer-i-do-not-know-keeps-running-on-ubuntu">A cron job or timer I do not know keeps running on Ubuntu</a></li><li><a href="#ubuntu-clock-is-wrong-or-time-sync-is-off">Ubuntu clock is wrong, or time sync is off</a></li><li><a href="#ubuntu-printer-is-stuck-or-not-printing">Ubuntu printer is stuck or not printing</a></li></ul></aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../docs/">Documentation</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/docs/07-user-guide/problems/08-services-jobs-and-time.md" rel="noopener">Edit this page on GitHub</a>
+        <a href="https://github.com/krisskad0/DeeCure/issues" rel="noopener">Report a problem</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+      </nav>
+      <p>DeeCure is free and open source, under the Apache 2.0 license. Ubuntu is a trademark of Canonical Ltd.; DeeCure is not made by Canonical.</p>
+    </div>
+  </footer>
+</body>
+</html>

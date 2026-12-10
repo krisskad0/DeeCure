@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hardware health on Ubuntu: SSD, memory, PCIe, and USB · DeeCure docs</title>
+  <meta name="description" content="Early warnings about a dying SSD, a read-only disk, memory errors, slow links, and USB problems.">
+  <link rel="canonical" href="https://krisskad0.github.io/DeeCure/docs/problems/11-hardware-health.html">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563c9">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DeeCure">
+  <meta property="og:title" content="Hardware health on Ubuntu: SSD, memory, PCIe, and USB · DeeCure docs">
+  <meta property="og:description" content="Early warnings about a dying SSD, a read-only disk, memory errors, slow links, and USB problems.">
+  <meta property="og:url" content="https://krisskad0.github.io/DeeCure/docs/problems/11-hardware-health.html">
+  <meta property="og:image" content="https://krisskad0.github.io/DeeCure/assets/og-image.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../docs.css">
+  <script src="../../docs.js" defer></script>
+</head>
+<body class="docs-body" data-root="../../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="../../" aria-label="DeeCure home">
+        <img src="../../assets/icon-192.png" alt="" width="32" height="32">
+        <span>DeeCure</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../../#features">Features</a></li>
+          <li><a href="../../docs/use-cases/">Who it is for</a></li>
+          <li><a href="../../docs/problems/">Problems</a></li>
+          <li><a href="../../docs/" aria-current="page">Docs</a></li>
+          <li><a href="../../#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small" href="https://github.com/krisskad0/DeeCure" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+        <a class="btn primary small" href="../../#download">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap docs">
+    <button class="d-menu" type="button" aria-expanded="false" aria-controls="d-side">Menu</button><nav class="d-side" id="d-side" aria-label="Documentation"><div class="d-search"><label class="sr" for="d-q">Search the docs</label><input id="d-q" type="search" placeholder="Search: battery, docker, fan…" autocomplete="off"><ul class="d-results" hidden></ul></div><a class="d-home" href="../../docs/">Documentation home</a><details class="d-group"><summary>Start here</summary><ul><li><a href="../../docs/install.html">Install, update, uninstall</a></li><li><a href="../../docs/using-deecure.html">Using DeeCure</a></li><li><a href="../../docs/command-line.html">Command line</a></li><li><a href="../../docs/testing-and-reporting.html">Test and report problems</a></li></ul></details><details class="d-group" open><summary>Problems and fixes</summary><ul><li><a href="../../docs/problems/">All problems</a></li><li><a href="../../docs/problems/01-battery-and-sleep.html">Battery and sleep</a></li><li><a href="../../docs/problems/02-disk-space.html">Disk space</a></li><li><a href="../../docs/problems/03-slow-or-frozen.html">Slow or frozen</a></li><li><a href="../../docs/problems/04-heat-and-fans.html">Heat and fans</a></li><li><a href="../../docs/problems/05-updates-and-apt.html">Updates and apt</a></li><li><a href="../../docs/problems/06-network-wifi-bluetooth.html">Wi-Fi, internet, Bluetooth</a></li><li><a href="../../docs/problems/07-security-and-privacy.html">Security and privacy</a></li><li><a href="../../docs/problems/08-services-jobs-and-time.html">Services, jobs, and time</a></li><li><a href="../../docs/problems/09-developers-and-containers.html">Developers and Docker</a></li><li><a href="../../docs/problems/10-drivers-kernel-and-firmware.html">Drivers, kernel, firmware</a></li><li><a href="../../docs/problems/11-hardware-health.html" aria-current="page">Hardware health</a></li></ul></details><details class="d-group"><summary>Who it is for</summary><ul><li><a href="../../docs/use-cases/">Find your page</a></li><li><a href="../../docs/use-cases/01-new-to-linux.html">New to Linux</a></li><li><a href="../../docs/use-cases/02-laptop-owners.html">Laptop owners</a></li><li><a href="../../docs/use-cases/03-developers.html">Developers</a></li><li><a href="../../docs/use-cases/04-gamers-and-creators.html">Gamers and creators</a></li><li><a href="../../docs/use-cases/05-looking-after-other-pcs.html">Family and office helpers</a></li><li><a href="../../docs/use-cases/06-sysadmins-and-servers.html">Sysadmins and servers</a></li><li><a href="../../docs/use-cases/07-security-and-privacy.html">Security and privacy</a></li></ul></details></nav>
+    <article class="doc">
+      <p class="d-crumbs"><a href="../../docs/">Docs</a> › <a href="../../docs/problems/index.html">Problems and fixes</a></p>
+      <h1>Hardware health on Ubuntu: SSD, memory, PCIe, and USB</h1>
+<p>Early warnings about a dying SSD, a read-only disk, memory errors, slow links, and USB problems.</p>
+<p>Many of these details show only in the <strong>Expert</strong> view. Switch the view at the top of the DeeCure window.</p>
+<h2 id="is-my-ssd-dying-check-ssd-health-on-ubuntu">Is my SSD dying? Check SSD health on Ubuntu<a class="anchor" href="#is-my-ssd-dying-check-ssd-health-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> none yet, or files that will not copy, or a slow disk.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"Drive is wearing out"</strong> and <strong>"A disk had read or write errors"</strong>.</li><li><strong>Hardware › Drives</strong> shows the drive's life left (SMART), its temperature with the drive's own warning and critical temperatures, its errors, and its firmware.</li><li>Slow checks like disk health run once a day.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns early, so you have time. Back up your files now (see <strong>Backups</strong>), and plan to replace the drive.</p>
+<p><strong>By hand:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">sudo smartctl -a /dev/nvme0        # from smartmontools
+sudo nvme smart-log /dev/nvme0     # from nvme-cli</code></pre></div>
+<h2 id="ubuntu-disk-became-read-only-or-has-filesystem-errors">Ubuntu disk became read-only, or has filesystem errors<a class="anchor" href="#ubuntu-disk-became-read-only-or-has-filesystem-errors" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> "Read-only file system" when you save, after a crash or a power cut.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li>DeeCure warns <strong>"/ became read-only"</strong> and <strong>"/ has filesystem errors"</strong>, with the disk name.</li><li><strong>Storage › Filesystems</strong> shows each filesystem's mount options and the errors it has recorded.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Back up first. Then check the filesystem from the boot menu (recovery mode) with <code>fsck</code>.</p>
+<p><strong>By hand:</strong> <code>findmnt -o TARGET,OPTIONS /</code> and <code>sudo dmesg | grep -i -E &quot;ext4|i/o error&quot;</code>.</p>
+<h2 id="is-my-ram-failing-memory-errors-on-ubuntu">Is my RAM failing? Memory errors on Ubuntu<a class="anchor" href="#is-my-ram-failing-memory-errors-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"The memory reports errors"</strong> and <strong>"The processor reported hardware errors"</strong> (machine checks), when the computer reports them.</p>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Run a full memory test from the boot menu, and replace the module that fails.</p>
+<p><strong>By hand:</strong> <code>journalctl -k | grep -i -E &quot;mce|edac&quot;</code></p>
+<p><strong>Limits:</strong> many laptops do not report memory errors at all. DeeCure shows them only when the memory controller reports them.</p>
+<h2 id="is-my-ram-running-at-full-speed-on-ubuntu">Is my RAM running at full speed on Ubuntu?<a class="anchor" href="#is-my-ram-running-at-full-speed-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> <strong>Hardware › Memory Modules</strong> (Expert view) shows each module's slot, size, type, rated speed against the speed it really runs at, single or dual channel, and free slots.</p>
+<p><strong>By hand:</strong> <code>sudo dmidecode -t memory</code></p>
+<h2 id="my-nvme-ssd-or-gpu-is-slower-than-it-should-be-pcie-link">My NVMe SSD or GPU is slower than it should be (PCIe link)<a class="anchor" href="#my-nvme-ssd-or-gpu-is-slower-than-it-should-be-pcie-link" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> a fast SSD or a graphics card performs below its rating.</p>
+<p><strong>Find it in DeeCure:</strong></p>
+<ul><li><strong>Hardware › Drives</strong> and <strong>Hardware › Graphics</strong> (Expert view) show the PCIe link speed and lanes now, against the most the device and the slot support.</li><li>DeeCure warns <strong>"A PCIe link reports errors"</strong>.</li></ul>
+<p><strong>Fix it with DeeCure:</strong> DeeCure shows when a device runs at a lower link speed. Move it to another slot, check the cable or riser, or update the BIOS.</p>
+<p><strong>By hand:</strong> <code>sudo lspci -vv | grep -E &quot;LnkCap|LnkSta&quot;</code></p>
+<h2 id="my-usb-3-drive-is-slow-on-ubuntu">My USB 3 drive is slow on Ubuntu<a class="anchor" href="#my-usb-3-drive-is-slow-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Signs:</strong> copying to a USB 3 drive is as slow as USB 2.</p>
+<p><strong>Find it in DeeCure:</strong> <strong>Devices › Ports &amp; Devices</strong> shows the USB tree, with the speed of each device, so you can see a USB 3 device running at USB 2 speed.</p>
+<p><strong>Fix it with DeeCure:</strong> use another port or cable. Front ports, hubs, and old cables are common causes.</p>
+<p><strong>By hand:</strong> <code>lsusb -t</code></p>
+<h2 id="a-usb-port-turned-off-on-ubuntu">A USB port turned off on Ubuntu<a class="anchor" href="#a-usb-port-turned-off-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> DeeCure warns <strong>"A USB port was overloaded"</strong> when a device drew too much power.</p>
+<p><strong>Fix it with DeeCure:</strong> DeeCure warns and explains. Use a powered hub for devices that draw a lot of power.</p>
+<h2 id="what-does-my-usb-c-charger-or-dock-support-on-ubuntu">What does my USB-C charger or dock support on Ubuntu?<a class="anchor" href="#what-does-my-usb-c-charger-or-dock-support-on-ubuntu" aria-label="Link to this part">#</a></h2>
+<p><strong>Find it in DeeCure:</strong> <strong>Devices › Ports &amp; Devices</strong> shows, for each USB-C port: what is plugged in, the power and data direction, the USB version, and whether it carries a display. For chargers, it shows the volts and amps the charger offers and what the laptop takes.</p>
+<hr>
+<p>How a fix works, and how to undo it: see <a href="../../docs/using-deecure.html#3-fix-a-problem">Fix a problem</a>. Every change DeeCure makes is listed in <strong>Activity</strong>, with <strong>Undo</strong> where it can be undone.</p>
+      <nav class="d-pager" aria-label="More pages"><a class="prev" href="../../docs/problems/10-drivers-kernel-and-firmware.html"><small>Previous</small>Drivers, kernel, firmware</a><a class="next" href="../../docs/use-cases/index.html"><small>Next</small>Find your page</a></nav>
+    </article>
+    <aside class="d-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#is-my-ssd-dying-check-ssd-health-on-ubuntu">Is my SSD dying? Check SSD health on Ubuntu</a></li><li><a href="#ubuntu-disk-became-read-only-or-has-filesystem-errors">Ubuntu disk became read-only, or has filesystem errors</a></li><li><a href="#is-my-ram-failing-memory-errors-on-ubuntu">Is my RAM failing? Memory errors on Ubuntu</a></li><li><a href="#is-my-ram-running-at-full-speed-on-ubuntu">Is my RAM running at full speed on Ubuntu?</a></li><li><a href="#my-nvme-ssd-or-gpu-is-slower-than-it-should-be-pcie-link">My NVMe SSD or GPU is slower than it should be (PCIe link)</a></li><li><a href="#my-usb-3-drive-is-slow-on-ubuntu">My USB 3 drive is slow on Ubuntu</a></li><li><a href="#a-usb-port-turned-off-on-ubuntu">A USB port turned off on Ubuntu</a></li><li><a href="#what-does-my-usb-c-charger-or-dock-support-on-ubuntu">What does my USB-C charger or dock support on Ubuntu?</a></li></ul></aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../docs/">Documentation</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/docs/07-user-guide/problems/11-hardware-health.md" rel="noopener">Edit this page on GitHub</a>
+        <a href="https://github.com/krisskad0/DeeCure/issues" rel="noopener">Report a problem</a>
+        <a href="https://github.com/krisskad0/DeeCure/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+      </nav>
+      <p>DeeCure is free and open source, under the Apache 2.0 license. Ubuntu is a trademark of Canonical Ltd.; DeeCure is not made by Canonical.</p>
+    </div>
+  </footer>
+</body>
+</html>
