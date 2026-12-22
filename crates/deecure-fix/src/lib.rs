@@ -235,9 +235,10 @@ pub async fn run_call_live(
             if !deecure_core::fix::is_flatpak_ref(runtime) {
                 return Err("not a Flatpak runtime".into());
             }
-            program(
+            program_live(
                 "flatpak",
                 &["install", "--user", "-y", "--noninteractive", "--", runtime],
+                out,
             )
             .await
             .map(|m| (m, None))
