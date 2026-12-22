@@ -32,6 +32,8 @@ How DeeCure finds and installs its own new releases. The user sets it in **Setti
 
 Requests: `update_status`, `set_update_settings`, `check_updates` ([protocol](ipc-protocol.md)).
 
+The agent plans `system.update_deecure` only for a version newer than its own. A window that was open during the update runs the old program and can still offer it; the plan then says "DeeCure X is already installed" and to close and open DeeCure again, instead of asking for the password (the helper would refuse it anyway, step 1 below).
+
 ## Installing (the root helper)
 
 `InstallUpdate { version }` (polkit action `install-update`, password each time), in `crates/deecure-helper/src/update.rs`, does what `install.sh` does:

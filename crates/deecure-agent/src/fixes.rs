@@ -1237,6 +1237,16 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
             if !deecure_core::update::valid_version(&version) {
                 return Err(format!("'{version}' is not a DeeCure version"));
             }
+            // A window from before the update can still offer it (the helper would refuse it
+            // after the password); say what to do instead of asking for the password.
+            if deecure_core::update::compare(&version, deecure_core::VERSION)
+                != Some(std::cmp::Ordering::Greater)
+            {
+                return Err(format!(
+                    "DeeCure {} is already installed, and {version} is not newer. Close DeeCure and open it again to use the installed version.",
+                    deecure_core::VERSION
+                ));
+            }
             subtitle = format!("DeeCure {} to {version}", deecure_core::VERSION);
             vec![step(
                 "update",
@@ -2033,9 +2043,9 @@ mod tests {
             ("network.add_hosts_name", None, Call::AddHostsName),
             (
                 "system.update_deecure",
-                Some("0.1.0-alpha.4"),
+                Some("99.0.0"),
                 Call::InstallUpdate {
-                    version: "0.1.0-alpha.4".into(),
+                    version: "99.0.0".into(),
                 },
             ),
             (
@@ -2072,6 +2082,8 @@ mod tests {
             ("storage.cap_journal", "10"),
             ("system.update_deecure", "0.1.0; reboot"),
             ("system.update_deecure", "latest"),
+            ("system.update_deecure", deecure_core::VERSION),
+            ("system.update_deecure", "0.1.0-alpha.4"),
             ("system.set_auto_update", "sometimes"),
             ("storage.keep_fewer_snaps", "1"),
             ("packages.remove_unused_flatpaks", "everyone"),
