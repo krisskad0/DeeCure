@@ -15,6 +15,9 @@
 }
 .menu-btn { display: none; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; flex: none; }
+/* The version, very small, under the name. */
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-version { font-size: 10px; font-weight: 500; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .logo { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; }
 .logo path { fill: none; stroke: var(--accent-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .machine {
@@ -36,6 +39,8 @@ kbd { font-size: 11px; padding: 1px 5px; border: 1px solid var(--line-2); border
 .live .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
 .live-off .dot { background: var(--crit); box-shadow: 0 0 0 3px var(--crit-soft); }
 .bell { position: relative; }
+/* The update button (UpdateButton.tsx): the small primary button, just before the bell. */
+.update-btn { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bell-count {
   position: absolute; top: 2px; right: 1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
   background: var(--crit); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 16px; text-align: center;
@@ -155,7 +160,7 @@ kbd { font-size: 11px; padding: 1px 5px; border: 1px solid var(--line-2); border
   .btn-label, .refresh-note { display: none; }
 }
 @media (max-width: 560px) {
-  .machine, .avatar, .wordmark, .mode-seg { display: none; }
+  .machine, .avatar, .wordmark, .brand-version, .mode-seg { display: none; }
 }
 
 /* ---------- Overlays (docs/03-ui-design/02-shell/overlays.md) ---------- */
@@ -230,3 +235,50 @@ kbd { font-size: 11px; padding: 1px 5px; border: 1px solid var(--line-2); border
 .onb-score { font-size: 14px; }
 .onb-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
 @media (max-width: 560px) { .onb-card { padding: 20px; } .onb-areas li { grid-template-columns: 20px 1fr; } .onb-areas li > span:last-child { grid-column: 2; } }
+
+/* Background tasks (Tasks.tsx): progress bar, live output, and the dock at the bottom right. */
+.task-progress { display: grid; gap: 6px; }
+.task-progress-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.task-progress-label { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.task-progress-pct { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-2); flex: none; }
+.task-bar { position: relative; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.task-bar.slim { height: 3px; border-radius: 0; }
+.task-bar > span { display: block; height: 100%; background: var(--accent); transition: width 0.3s; }
+.task-bar.ok > span { background: var(--good); }
+.task-bar.warn > span { background: var(--warn); }
+.task-bar.crit > span { background: var(--crit); }
+/* The running step does not say how far it is: a moving stripe shows it still works. */
+.task-bar.is-busy::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0, var(--accent-soft) 40%, var(--accent) 50%, var(--accent-soft) 60%, transparent 100%);
+  background-size: 50% 100%; background-repeat: no-repeat; opacity: 0.55; animation: task-sweep 1.4s linear infinite;
+}
+@keyframes task-sweep { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+.task-output { display: grid; gap: 6px; }
+.task-output-head { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.task-output-title { font-weight: 600; font-size: 13px; margin-right: auto; }
+.task-output-copy { border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); border-radius: 5px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+.task-output-copy:hover { background: var(--hover); }
+.task-log { height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; padding: 8px 10px; }
+.task-log span { display: block; }
+.task-log .task-log-group + .task-log-group { margin-top: 8px; }
+.task-log .task-log-step { font-weight: 700; color: var(--ink); }
+.task-log .task-log-cmd { color: var(--info-ink); }
+.task-log .task-log-ok { color: var(--good-ink); }
+.task-log .task-log-fail { color: var(--crit-ink); }
+.task-dock {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 39;
+  width: min(340px, calc(100vw - 32px)); max-height: 60vh; overflow: auto;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.task-card { position: relative; display: flex; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.task-card-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px 6px 12px 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.task-card-main:hover { background: var(--hover); }
+.task-card-icon { flex: none; display: inline-flex; }
+.task-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.task-card-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-card-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-card-pct { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.task-card > .ibtn { flex: none; margin-right: 4px; }
+.task-card > .task-bar { position: absolute; left: 0; right: 0; bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .task-bar.is-busy::after { animation: none; } .task-bar > span { transition: none; } }

@@ -11,7 +11,8 @@ mod tray;
 use std::path::PathBuf;
 
 use deecure_core::client::{self, ClientError};
-use deecure_core::fix::{FixRun, Plan};
+use deecure_core::fix::{FixRun, Plan, StepResult};
+use deecure_core::output::Output;
 use deecure_core::rpc::{StatusReport, default_socket_path, method};
 use deecure_core::{Metric, Snapshot};
 use serde::Serialize;
@@ -344,17 +345,56 @@ struct Applied {
     run: FixRun,
 }
 
-/// Runs the chosen steps here, in the person's session (so polkit can ask for the password),
-/// sends a `fix-progress` event after each step, then saves the run with the agent.
+/// One step's result, for the window running fix `task`.
+#[derive(Debug, Serialize, Clone)]
+struct StepDone<'a> {
+    task: &'a str,
+    result: &'a StepResult,
+}
+
+/// A line a step's command printed, or apt's progress, for the window running fix `task`.
+#[derive(Debug, Serialize, Clone)]
+struct StepOutput<'a> {
+    task: &'a str,
+    step: &'a str,
+    #[serde(flatten)]
+    output: Output,
+}
+
+/// Runs the chosen steps here, in the person's session (so polkit can ask for the password).
+/// While it runs it sends `fix-output` events with what the commands print, and a
+/// `fix-progress` event after each step, both marked with `task` (several fixes can run at
+/// once). Then it saves the run with the agent.
 #[tauri::command]
 async fn fix_apply(
     app: tauri::AppHandle,
+    task: String,
     plan: Plan,
     chosen: Vec<String>,
 ) -> Result<Applied, AppError> {
-    let mut run = deecure_fix::apply(&plan, &chosen, |step| {
-        let _ = app.emit("fix-progress", step);
-    })
+    let mut run = deecure_fix::apply(
+        &plan,
+        &chosen,
+        |result| {
+            let _ = app.emit(
+                "fix-progress",
+                StepDone {
+                    task: &task,
+                    result,
+                },
+            );
+        },
+        &|step, output| {
+            let _ = app.emit(
+                "fix-output",
+                StepOutput {
+                    task: &task,
+                    step,
+                    output,
+                },
+            );
+        },
+    )
     .await;
     run.id = ask(method::FIX_RECORD, Some(json!({ "run": run }))).await?;
     Ok(Applied { run })

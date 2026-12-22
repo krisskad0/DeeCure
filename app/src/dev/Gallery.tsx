@@ -24,6 +24,8 @@ import { Heatmap } from "../components/charts/Heatmap";
 import { LifecycleBar } from "../components/charts/LifecycleBar";
 import { LineChart } from "../components/charts/LineChart";
 import { SwimLanes } from "../components/charts/SwimLanes";
+import { UpdateButtonView } from "../shell/UpdateButton";
+import { type Task, TaskBar, TaskLog } from "../shell/Tasks";
 import { useUi } from "../ui";
 import { useState } from "react";
 import { NOW, RANGES, gen, timeAt } from "./sample";
@@ -64,6 +66,35 @@ Wed 1 1 3 0 0 2 0 1 1 9 0 0 1 0 2 0 0 1 0 0 0 6 0 2`
 const DISK = [73.7, 74.3, 75.7, 75.6, 77.1, 78, 78, 78.6, 79.8, 80.7, 81.4, 81.8, 82.8, 82.9, 83.3, 84.7, 85.2, 85.3, 86.8, 87.5, 87.5, 88.2, 89.3, 90, 90.7, 91.4, 92.1, 92.5, 93.7, 94.2];
 const DISK_DAYS = DISK.map((_, i) => new Date(2026, 8, 22 + i).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
 
+/** Sample background tasks for the gallery: one with apt's percent, one without, two that ended. */
+const SAMPLE_STEPS = [
+  { id: "refresh", title: "Refresh the package lists", description: "", undo: "regenerates" as const, checked: true, command: "sudo apt-get update", call: { op: "x" } },
+  { id: "install", title: "Install the updates", description: "", undo: "none" as const, checked: true, command: "sudo apt-get upgrade", call: { op: "x" } },
+];
+const sampleTask = (over: Partial<Task>): Task => ({
+  id: "sample",
+  action: "packages.install_updates",
+  plan: { action: "packages.install_updates", title: "Install updates", subtitle: "3 packages", steps: SAMPLE_STEPS },
+  steps: SAMPLE_STEPS,
+  results: [{ id: "refresh", title: "Refresh the package lists", ok: true, message: "Reading package lists... Done" }],
+  lines: [
+    { step: "refresh", text: "$ /usr/bin/apt-get -y update" },
+    { step: "refresh", text: "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease" },
+    { step: "refresh", text: "Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]" },
+    { step: "install", text: "$ /usr/bin/apt-get -y upgrade" },
+    { step: "install", text: "The following packages will be upgraded: curl libcurl4t64 openssl" },
+    { step: "install", text: "Unpacking curl (8.5.0-2ubuntu10.7) over (8.5.0-2ubuntu10.6) ..." },
+  ],
+  dropped: 0,
+  progress: { step: "install", phase: "install", text: "Unpacking curl", split: false, percent: 45 },
+  state: "running",
+  fixed: null,
+  startedAt: 0,
+  seen: false,
+  ...over,
+});
+const SAMPLE_RUN = { id: 1, action: "x", title: "x", started_at: 0, finished_at: 1, status: "succeeded" as const, steps: [] };
+
 export function Gallery() {
   const { range } = useUi();
   const [expertSwitch, setExpertSwitch] = useState(false);
@@ -89,6 +120,23 @@ export function Gallery() {
           { label: "Battery", value: "64", unit: "%", status: "warn", subtext: "Health 71% · 3 h 10 m left", visual: { kind: "bar", percent: 64 } },
         ]}
       />
+
+      <Panel title="Update button and background tasks" subtitle="top bar, fix drawer, task dock" span={12}>
+        <div className="gallery-row">
+          <UpdateButtonView version="0.1.0-alpha.15" current="0.1.0-alpha.14" onClick={() => undefined} />
+          <UpdateButtonView updating={45} onClick={() => undefined} />
+        </div>
+        <div className="gallery-col" style={{ justifyItems: "stretch" }}>
+          <span className="muted">apt says how far it is</span>
+          <TaskBar task={sampleTask({})} />
+          <span className="muted">A step that does not say how far it is: the stripe moves</span>
+          <TaskBar task={sampleTask({ progress: undefined })} />
+          <span className="muted">Done, and a step failed</span>
+          <TaskBar task={sampleTask({ state: "finished", run: SAMPLE_RUN, results: SAMPLE_STEPS.map((x) => ({ id: x.id, title: x.title, ok: true, message: "" })) })} />
+          <TaskBar task={sampleTask({ state: "finished", run: { ...SAMPLE_RUN, status: "failed" }, results: [{ id: "refresh", title: "", ok: false, message: "" }] })} />
+          <TaskLog task={sampleTask({})} />
+        </div>
+      </Panel>
 
       <Panel title="01 Panel" subtitle="last 7 days" info="Hover or focus the i to see this tooltip." source="/proc/stat · /proc/meminfo" span={6}
         actions={<Button small>Action</Button>}>

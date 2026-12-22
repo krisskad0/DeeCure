@@ -18,6 +18,7 @@ mod measure;
 mod power;
 mod reads;
 mod saved;
+mod stream;
 mod tuning;
 mod update;
 
@@ -39,6 +40,7 @@ use actions::{Command, Probe};
 
 const BUS_NAME: &str = "io.github.krisskad0.DeeCure.Helper";
 const OBJECT: &str = "/io/github/krisskad0/DeeCure/Helper";
+const INTERFACE: &str = "io.github.krisskad0.DeeCure.Helper1";
 const AUDIT_LOG: &str = "/var/log/deecure/helper.log";
 const UPOWER_CONF: &str = "/etc/UPower/UPower.conf";
 const IDLE: Duration = Duration::from_secs(120);
@@ -319,24 +321,42 @@ fn audit(uid: u32, method: &str, input: &Value, ok: bool, message: &str) {
     }
 }
 
-/// Runs the commands in order with a clean environment; stops at the first failure.
+/// Runs the commands in order with a clean environment; stops at the first failure. When a
+/// window listens (`stream`), each command and every line it prints go there as they come,
+/// and apt adds its progress (`APT::Status-Fd`).
 fn run_all(commands: &[Command]) -> Result<String, String> {
+    let tx = stream::sink();
     let mut last = String::new();
     for c in commands {
-        let out = std::process::Command::new(c.program)
-            .args(&c.args)
+        let mut args = c.args.clone();
+        if tx.is_some() && c.program == "/usr/bin/apt-get" {
+            args.splice(0..0, ["-o".to_owned(), "APT::Status-Fd=1".to_owned()]);
+        }
+        stream::say(&format!("$ {} {}", c.program, c.args.join(" ")));
+        let mut child = std::process::Command::new(c.program)
+            .args(&args)
             .env_clear()
             .env("PATH", PATH)
             .env("LC_ALL", "C")
             .env("DEBIAN_FRONTEND", "noninteractive")
             .stdin(Stdio::null())
-            .output()
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
             .map_err(|e| format!("could not run {}: {e}", c.program))?;
-        let text = String::from_utf8_lossy(&out.stdout).into_owned()
-            + &String::from_utf8_lossy(&out.stderr);
+        // Both pipes at once, so a full stderr pipe never blocks the program.
+        let stderr = child.stderr.take();
+        let err_tx = tx.clone();
+        let errors = std::thread::spawn(move || stream::read_pipe(stderr, err_tx.as_ref()));
+        let out_text = stream::read_pipe(child.stdout.take(), tx.as_ref());
+        let err_text = errors.join().unwrap_or_default();
+        let status = child
+            .wait()
+            .map_err(|e| format!("could not run {}: {e}", c.program))?;
         // The last lines are what a person needs; whole apt logs are too long.
-        last = text
+        last = out_text
             .lines()
+            .chain(err_text.lines())
             .rev()
             .take(6)
             .collect::<Vec<_>>()
@@ -344,8 +364,8 @@ fn run_all(commands: &[Command]) -> Result<String, String> {
             .rev()
             .collect::<Vec<_>>()
             .join("\n");
-        if !out.status.success() {
-            return Err(format!("{} failed ({}): {last}", c.program, out.status));
+        if !status.success() {
+            return Err(format!("{} failed ({status}): {last}", c.program));
         }
     }
     Ok(last)
@@ -378,6 +398,30 @@ async fn caller_uid(conn: &zbus::Connection, sender: &str) -> fdo::Result<u32> {
         )
         .await?;
     Ok(reply.body().deserialize()?)
+}
+
+/// Sends a `Run` call's live output to the caller only (a unicast `Output` signal, a few
+/// lines at a time) until the call's thread is done. A caller that is gone or does not listen
+/// only misses the lines; the call goes on.
+async fn send_output(
+    conn: &zbus::Connection,
+    to: &str,
+    mut rx: tokio::sync::mpsc::UnboundedReceiver<String>,
+) {
+    while let Some(mut text) = rx.recv().await {
+        while text.len() < 8192 {
+            match rx.try_recv() {
+                Ok(line) => {
+                    text.push('\n');
+                    text.push_str(&line);
+                }
+                Err(_) => break,
+            }
+        }
+        let _ = conn
+            .emit_signal(Some(to), OBJECT, INTERFACE, "Output", &(text,))
+            .await;
+    }
 }
 
 /// Asks polkit whether the caller may do this. polkit shows the password box if needed.
@@ -435,102 +479,102 @@ impl Helper {
         }
         let _guard = self.state.writing.lock().await;
         let task = parsed.clone();
-        let result =
-            tokio::task::spawn_blocking(move || -> Result<(String, Option<Call>), String> {
-                // DeeCure's own update: downloaded, checked, then installed with apt (update.rs).
-                if let Call::InstallUpdate { version } = &task {
-                    return update::install(version).map(|m| (m, None));
-                }
-                if let Call::SetAutoUpdate { on, check, channel } = &task {
-                    return update::set_auto(Path::new("/"), *on, *check, *channel)
-                        .map(|(m, undo)| (m, Some(undo)));
-                }
-                // A settings file, then its commands; the file is put back if they fail.
-                if let Some(plan) = tuning::plan(&task, Path::new("/")) {
-                    let p = plan?;
-                    let before = std::fs::read_to_string(&p.path).ok();
-                    tuning::write(&p.path, p.text.as_deref())?;
-                    return match run_all(&p.commands) {
-                        Ok(m) => Ok((format!("{m}{}", p.note).trim().to_owned(), Some(p.undo))),
-                        Err(e) => {
-                            let back = tuning::write(&p.path, before.as_deref());
-                            Err(match back {
-                                Ok(()) => format!("{e}; {} was put back", p.path.display()),
-                                Err(again) => format!("{e}; putting the file back failed: {again}"),
-                            })
-                        }
-                    };
-                }
-                // The lid action is one logind drop-in; logind is never restarted.
-                if let Some(plan) = lid::plan(&task, Path::new("/")) {
-                    let (text, undo) = plan?;
-                    return lid::apply(Path::new("/"), text.as_deref()).map(|m| (m, Some(undo)));
-                }
-                // Power settings are single writes to checked files in /sys, not programs.
-                // They are also saved, so they come back after a restart (saved.rs).
-                if let Some(plan) = power::plan(&task, Path::new("/")) {
-                    let (writes, undo) = plan?;
-                    let message = power::apply(&writes)?;
-                    // The firmware may keep other numbers than asked: keep and say what it keeps.
-                    let (kept, message) = match power::as_stored(&task, Path::new("/")) {
-                        Some((stored, note)) => (stored, format!("{message}. {note}")),
-                        None => (task.clone(), message),
-                    };
-                    let message = match saved::remember(Path::new("/"), &kept, &undo) {
-                        Ok(()) => message,
-                        Err(e) => format!("{message} (only until the next restart: {e})"),
-                    };
-                    return Ok((message, Some(undo)));
-                }
-                let commands = actions::prepare(&task, &Live)?;
-                let mut undo = None;
-                if let Call::SetSnapRetain { .. } = &task {
-                    // Only root can read the setting; without one, snapd keeps what it keeps now.
-                    let set = output("/usr/bin/snap", &["get", "system", "refresh.retain"]);
-                    let list = output("/usr/bin/snap", &["list", "--all"]).unwrap_or_default();
-                    undo = Some(Call::SetSnapRetain {
-                        keep: tuning::snap_retain_before(set.as_deref(), &list),
-                    });
-                }
-                // The file as it was, put back if anything after the edit fails.
-                let mut restore: Option<Option<String>> = None;
-                if let Call::SetBatteryAction { action, percent } = &task {
-                    let before = std::fs::read_to_string(UPOWER_CONF).ok();
-                    let (new, old_action, old_percent) = actions::edit_upower(
-                        before.as_deref().unwrap_or("[UPower]\n"),
-                        action,
-                        *percent,
-                    );
-                    write_atomically(UPOWER_CONF, &new)?;
-                    restore = Some(before);
-                    undo = Some(Call::SetBatteryAction {
-                        action: old_action.unwrap_or_else(|| "HybridSleep".into()),
-                        percent: old_percent.unwrap_or(2),
-                    });
-                }
-                match run_all(&commands) {
-                    Ok(message) => Ok((message, undo)),
-                    Err(e) => match restore {
-                        Some(before) => {
-                            let put_back = match before {
-                                Some(text) => write_atomically(UPOWER_CONF, &text),
-                                None => {
-                                    std::fs::remove_file(UPOWER_CONF).map_err(|e| e.to_string())
-                                }
-                            };
-                            match put_back {
-                                Ok(()) => Err(format!("{e}; {UPOWER_CONF} was put back as it was")),
-                                Err(again) => Err(format!(
-                                    "{e}; restoring {UPOWER_CONF} also failed: {again}"
-                                )),
+        let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+        let job = tokio::task::spawn_blocking(move || -> Result<(String, Option<Call>), String> {
+            // What the commands print goes to the caller while they run.
+            let _live = stream::attach(tx);
+            // DeeCure's own update: downloaded, checked, then installed with apt (update.rs).
+            if let Call::InstallUpdate { version } = &task {
+                return update::install(version).map(|m| (m, None));
+            }
+            if let Call::SetAutoUpdate { on, check, channel } = &task {
+                return update::set_auto(Path::new("/"), *on, *check, *channel)
+                    .map(|(m, undo)| (m, Some(undo)));
+            }
+            // A settings file, then its commands; the file is put back if they fail.
+            if let Some(plan) = tuning::plan(&task, Path::new("/")) {
+                let p = plan?;
+                let before = std::fs::read_to_string(&p.path).ok();
+                tuning::write(&p.path, p.text.as_deref())?;
+                return match run_all(&p.commands) {
+                    Ok(m) => Ok((format!("{m}{}", p.note).trim().to_owned(), Some(p.undo))),
+                    Err(e) => {
+                        let back = tuning::write(&p.path, before.as_deref());
+                        Err(match back {
+                            Ok(()) => format!("{e}; {} was put back", p.path.display()),
+                            Err(again) => format!("{e}; putting the file back failed: {again}"),
+                        })
+                    }
+                };
+            }
+            // The lid action is one logind drop-in; logind is never restarted.
+            if let Some(plan) = lid::plan(&task, Path::new("/")) {
+                let (text, undo) = plan?;
+                return lid::apply(Path::new("/"), text.as_deref()).map(|m| (m, Some(undo)));
+            }
+            // Power settings are single writes to checked files in /sys, not programs.
+            // They are also saved, so they come back after a restart (saved.rs).
+            if let Some(plan) = power::plan(&task, Path::new("/")) {
+                let (writes, undo) = plan?;
+                let message = power::apply(&writes)?;
+                // The firmware may keep other numbers than asked: keep and say what it keeps.
+                let (kept, message) = match power::as_stored(&task, Path::new("/")) {
+                    Some((stored, note)) => (stored, format!("{message}. {note}")),
+                    None => (task.clone(), message),
+                };
+                let message = match saved::remember(Path::new("/"), &kept, &undo) {
+                    Ok(()) => message,
+                    Err(e) => format!("{message} (only until the next restart: {e})"),
+                };
+                return Ok((message, Some(undo)));
+            }
+            let commands = actions::prepare(&task, &Live)?;
+            let mut undo = None;
+            if let Call::SetSnapRetain { .. } = &task {
+                // Only root can read the setting; without one, snapd keeps what it keeps now.
+                let set = output("/usr/bin/snap", &["get", "system", "refresh.retain"]);
+                let list = output("/usr/bin/snap", &["list", "--all"]).unwrap_or_default();
+                undo = Some(Call::SetSnapRetain {
+                    keep: tuning::snap_retain_before(set.as_deref(), &list),
+                });
+            }
+            // The file as it was, put back if anything after the edit fails.
+            let mut restore: Option<Option<String>> = None;
+            if let Call::SetBatteryAction { action, percent } = &task {
+                let before = std::fs::read_to_string(UPOWER_CONF).ok();
+                let (new, old_action, old_percent) = actions::edit_upower(
+                    before.as_deref().unwrap_or("[UPower]\n"),
+                    action,
+                    *percent,
+                );
+                write_atomically(UPOWER_CONF, &new)?;
+                restore = Some(before);
+                undo = Some(Call::SetBatteryAction {
+                    action: old_action.unwrap_or_else(|| "HybridSleep".into()),
+                    percent: old_percent.unwrap_or(2),
+                });
+            }
+            match run_all(&commands) {
+                Ok(message) => Ok((message, undo)),
+                Err(e) => match restore {
+                    Some(before) => {
+                        let put_back = match before {
+                            Some(text) => write_atomically(UPOWER_CONF, &text),
+                            None => std::fs::remove_file(UPOWER_CONF).map_err(|e| e.to_string()),
+                        };
+                        match put_back {
+                            Ok(()) => Err(format!("{e}; {UPOWER_CONF} was put back as it was")),
+                            Err(again) => {
+                                Err(format!("{e}; restoring {UPOWER_CONF} also failed: {again}"))
                             }
                         }
-                        None => Err(e),
-                    },
-                }
-            })
-            .await
-            .map_err(|e| fdo::Error::Failed(e.to_string()))?;
+                    }
+                    None => Err(e),
+                },
+            }
+        });
+        let (result, ()) = tokio::join!(job, send_output(conn, &sender, rx));
+        let result = result.map_err(|e| fdo::Error::Failed(e.to_string()))?;
         self.touch();
         match result {
             Ok((message, undo)) => {
@@ -899,6 +943,37 @@ async fn serve() -> zbus::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn run_all_sends_each_line_while_it_runs() {
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        let sh = |script: &str| Command {
+            program: "/bin/sh",
+            args: vec!["-c".into(), script.into()],
+        };
+        let result = {
+            let _live = stream::attach(tx);
+            run_all(&[
+                sh("echo one; echo two >&2"),
+                sh("printf 'three\\r4'; exit 3"),
+            ])
+        };
+        let mut sent = Vec::new();
+        while let Ok(line) = rx.try_recv() {
+            sent.push(line);
+        }
+        // Each command, then its lines; the failed one stops the run.
+        assert_eq!(sent[0], "$ /bin/sh -c echo one; echo two >&2");
+        assert!(sent.contains(&"one".to_owned()) && sent.contains(&"two".to_owned()));
+        assert_eq!(sent[sent.len() - 2..], ["three".to_owned(), "4".to_owned()]);
+        let err = result.err().unwrap_or_default();
+        assert!(
+            err.starts_with("/bin/sh failed (exit status: 3): three\n4"),
+            "{err}"
+        );
+        // Without a listener it works the same and sends nothing.
+        assert_eq!(run_all(&[sh("echo quiet")]).ok().as_deref(), Some("quiet"));
+    }
 
     #[test]
     fn each_call_has_its_own_polkit_action() {

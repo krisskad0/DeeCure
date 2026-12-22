@@ -28,6 +28,18 @@
 
 Undo badge mapping: `full` → `{ok:Reversible}`, `regen` → `{info:Regenerates}`, `none` → `{warn:Irreversible}`. Admin steps also show `{off:Admin}`.
 
+## Running a fix
+
+**Apply** starts the fix as a background task (`app/src/shell/Tasks.tsx`). The drawer then shows the task:
+
+- **Progress bar** (8px, `--accent`) with a line such as "Step 2 of 3: Unpacking curl" and the percent. Each finished step counts as its share. While apt works, its own percent (`APT::Status-Fd`) fills the running step's share; when a step downloads first, the download is its first half. The bar never goes back. A step that does not say how far it is shows a moving stripe instead. When it ends, the bar turns `--good`, `--warn` (the problem is still there), or `--crit` (a step failed), and the banner below says how it ended.
+- **Steps:** only the chosen ones, each with a spinner, tick, or cross, and its result.
+- **Output:** a log block (240px high, scrolls) like a terminal. For each started step: its title (`# Title`), each command it runs (`$ …`, in `--info-ink`), every line the commands print as they print it, and the result (`✓` or `✗`). It follows the newest line unless the person scrolled up. **Copy** copies it all. Only the newest 2000 lines per task are kept.
+
+**Run in the background:** while a fix runs, the footer button "Run in the background", the close button, Esc, and the scrim all close the drawer and leave the fix running. The rest of the window stays usable. The task waits in the task dock ([Overlays](../02-shell/overlays.md)); clicking it opens the drawer again. Several fixes can run at once; the helper still runs admin steps one at a time. Opening a fix that already runs shows that task instead of a second copy. When a fix ends with no drawer on it, a toast says "Done: <title>" or "Failed: <title>". DeeCure does not restart itself after an update while any fix still runs.
+
+Where the lines come from: steps that run as the person stream the program's output (`deecure_fix::program_live`: Docker, Flatpak, fwupd). Admin steps get theirs from the helper's `Output` signal ([Helper](../../02-architecture/helper.md)). The window gets `fix-output` and `fix-progress` events, each marked with the task's ID.
+
 ## What changes after each action
 
 | Action | State change | Visible effects |

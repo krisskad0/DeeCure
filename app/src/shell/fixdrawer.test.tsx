@@ -4,7 +4,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FixPlan } from "../api";
-import { CLOSE_AFTER_MS, FixDrawer } from "./FixDrawer";
+import { CLOSE_AFTER_MS, FIX_CHECKED_EVENT, FixDrawer } from "./FixDrawer";
+import { TasksProvider } from "./Tasks";
 import { callIsAdmin } from "../api";
 
 const PLAN: FixPlan = {
@@ -42,7 +43,8 @@ describe("fix drawer", () => {
     setAccess("full");
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const done = vi.fn();
-    render(<FixDrawer action="storage.free_space" onClose={() => undefined} onDone={done} />);
+    window.addEventListener(FIX_CHECKED_EVENT, done);
+    render(<FixDrawer action="storage.free_space" onClose={() => undefined} />, { wrapper: TasksProvider });
     await waitFor(() => expect(screen.getByText("Empty Trash")).toBeTruthy());
     expect(screen.getByText("Irreversible")).toBeTruthy();
     expect(screen.getByText("Admin")).toBeTruthy();
@@ -55,6 +57,7 @@ describe("fix drawer", () => {
     await waitFor(() => expect(screen.getByText("DeeCure checked again: the issue is gone.")).toBeTruthy());
     expect(applied).toHaveBeenCalledWith(["trash"]);
     expect(done).toHaveBeenCalled();
+    window.removeEventListener(FIX_CHECKED_EVENT, done);
   });
 
   it("a quick container fix closes by itself after it worked; other fixes wait for Close", async () => {
@@ -64,7 +67,7 @@ describe("fix drawer", () => {
       ["storage.free_space", false],
     ] as const) {
       const close = vi.fn();
-      render(<FixDrawer action={action} onClose={close} />);
+      render(<FixDrawer action={action} onClose={close} />, { wrapper: TasksProvider });
       await waitFor(() => expect(screen.getByText("Empty Trash")).toBeTruthy());
       fireEvent.click(screen.getByRole("button", { name: /Apply/ }));
       // The finding check waits 2.5 s, then "Done" stays for CLOSE_AFTER_MS.
@@ -92,7 +95,7 @@ describe("fix drawer", () => {
     // The agent's next check takes a while: the finding is still open at the first two looks.
     status.mockResolvedValueOnce(open).mockResolvedValueOnce(open);
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    render(<FixDrawer action="storage.free_space" onClose={() => undefined} />);
+    render(<FixDrawer action="storage.free_space" onClose={() => undefined} />, { wrapper: TasksProvider });
     await waitFor(() => expect(screen.getByText("Empty Trash")).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: /Apply/ }));
     await vi.advanceTimersByTimeAsync(7000);
@@ -102,7 +105,7 @@ describe("fix drawer", () => {
     cleanup();
     status.mockResolvedValue(open);
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    render(<FixDrawer action="storage.free_space" onClose={() => undefined} />);
+    render(<FixDrawer action="storage.free_space" onClose={() => undefined} />, { wrapper: TasksProvider });
     await waitFor(() => expect(screen.getByText("Empty Trash")).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: /Apply/ }));
     await vi.advanceTimersByTimeAsync(9000);
@@ -115,7 +118,7 @@ describe("fix drawer", () => {
   it("in Basic access, admin steps are locked and the rest still works", async () => {
     setAccess("basic");
     applied.mockClear();
-    render(<FixDrawer action="storage.free_space" onClose={() => undefined} />);
+    render(<FixDrawer action="storage.free_space" onClose={() => undefined} />, { wrapper: TasksProvider });
     await waitFor(() => expect(screen.getByText("Some steps need Full access")).toBeTruthy());
     const apt = screen.getByRole("checkbox", { name: "Clean APT package cache" }) as HTMLInputElement;
     expect(apt.disabled).toBe(true);

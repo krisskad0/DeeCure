@@ -14,25 +14,34 @@ use deecure_core::fix::{
     Call, FixRun, Plan, RunStatus, StepResult, idle_words, is_docker_id, is_image_id, is_image_ref,
     is_volume_name,
 };
+use deecure_core::output::{self, Lines, Output};
 use serde_json::Value;
+use tokio::io::AsyncReadExt;
+use zbus::export::futures_core::Stream;
 use zbus::{OwnedVariant, Variant};
 
 const HELPER: &str = "io.github.krisskad0.DeeCure.Helper";
 const HELPER_OBJECT: &str = "/io/github/krisskad0/DeeCure/Helper";
 const HELPER_INTERFACE: &str = "io.github.krisskad0.DeeCure.Helper1";
 
+/// Where live output goes while a step runs.
+pub type OutputSink<'a> = &'a (dyn Fn(Output) + Send + Sync);
+
 /// Runs the chosen steps of a plan and returns what happened. `progress` is called after
-/// each step, so a window can tick steps off as they finish.
+/// each step, so a window can tick steps off as they finish. `output` gets the lines a
+/// step's command prints while it runs, with the step's ID.
 pub async fn apply(
     plan: &Plan,
     chosen: &[String],
     mut progress: impl FnMut(&StepResult),
+    output: &(dyn Fn(&str, Output) + Send + Sync),
 ) -> FixRun {
     let started_at = Timestamp::now();
     let mut steps = Vec::new();
     let mut status = RunStatus::Succeeded;
     for step in plan.steps.iter().filter(|s| chosen.contains(&s.id)) {
-        let result = match run_call(&step.call).await {
+        let id = step.id.as_str();
+        let result = match run_call_live(&step.call, &|o| output(id, o)).await {
             Ok((message, undo)) => StepResult {
                 id: step.id.clone(),
                 title: step.title.clone(),
@@ -122,8 +131,16 @@ pub fn inverse(call: &Call) -> Option<Call> {
 
 /// Runs one call. Returns a message and, when it can be taken back, the undo call.
 pub async fn run_call(call: &Call) -> Result<(String, Option<Call>), String> {
+    run_call_live(call, &|_| ()).await
+}
+
+/// Runs one call and sends what its command prints to `out` while it runs.
+pub async fn run_call_live(
+    call: &Call,
+    out: OutputSink<'_>,
+) -> Result<(String, Option<Call>), String> {
     if call.admin() {
-        return helper_run(call).await;
+        return helper_run(call, out).await;
     }
     let home = std::env::var_os("HOME")
         .map(PathBuf::from)
@@ -144,12 +161,16 @@ pub async fn run_call(call: &Call) -> Result<(String, Option<Call>), String> {
             let (removed, _) = clear_folder(&home.join(".cache/thumbnails"));
             Ok((format!("Thumbnail cache cleared ({removed} folders)"), None))
         }
-        Call::DockerPruneImages => program("docker", &["image", "prune", "--all", "--force"])
-            .await
-            .map(|m| (m, None)),
-        Call::DockerPruneBuildCache => program("docker", &["builder", "prune", "--force"])
-            .await
-            .map(|m| (m, None)),
+        Call::DockerPruneImages => {
+            program_live("docker", &["image", "prune", "--all", "--force"], out)
+                .await
+                .map(|m| (m, None))
+        }
+        Call::DockerPruneBuildCache => {
+            program_live("docker", &["builder", "prune", "--force"], out)
+                .await
+                .map(|m| (m, None))
+        }
         Call::StartContainer { id, name }
         | Call::StopContainer { id, name }
         | Call::RestartContainer { id, name }
@@ -163,7 +184,7 @@ pub async fn run_call(call: &Call) -> Result<(String, Option<Call>), String> {
                 Call::RestartContainer { .. } => ("restart", "restarted"),
                 _ => ("rm", "removed"),
             };
-            program("docker", &[verb, id])
+            program_live("docker", &[verb, id], out)
                 .await
                 .map(|_| (format!("{name} {done}"), inverse(call)))
         }
@@ -184,7 +205,7 @@ pub async fn run_call(call: &Call) -> Result<(String, Option<Call>), String> {
                 .await
                 .map(|_| (format!("Network {name} removed"), None))
         }
-        Call::DockerPruneNetworks => program("docker", &["network", "prune", "--force"])
+        Call::DockerPruneNetworks => program_live("docker", &["network", "prune", "--force"], out)
             .await
             .map(|m| (m, None)),
         Call::SetStartupApp { id, enabled } => {
@@ -200,9 +221,10 @@ pub async fn run_call(call: &Call) -> Result<(String, Option<Call>), String> {
         Call::SetKeyboardBacklight { level } => set_keyboard_backlight(*level).await,
         Call::SetRadio { kind, on } => set_radio(kind, *on).await,
         Call::SetWifiPowerSave { uuid, value } => set_wifi_power_save(uuid, *value).await,
-        Call::RemoveUnusedFlatpaks { system: false } => program(
+        Call::RemoveUnusedFlatpaks { system: false } => program_live(
             "flatpak",
             &["uninstall", "--unused", "--user", "-y", "--noninteractive"],
+            out,
         )
         .await
         .map(|m| (m, None)),
@@ -211,9 +233,10 @@ pub async fn run_call(call: &Call) -> Result<(String, Option<Call>), String> {
                 return Err("not a fwupd device ID".into());
             }
             // fwupd asks for the password itself, and says when a restart finishes the update.
-            program(
+            program_live(
                 "fwupdmgr",
                 &["update", "--assume-yes", "--no-reboot-check", device],
+                out,
             )
             .await
             .map(|m| (m, None))
@@ -301,6 +324,118 @@ async fn program(name: &str, args: &[&str]) -> Result<String, String> {
     } else {
         Err(format!("{name} failed: {last}"))
     }
+}
+
+/// Like [`program`], and sends each line the program prints to `out` as it comes.
+async fn program_live(name: &str, args: &[&str], out: OutputSink<'_>) -> Result<String, String> {
+    out(Output::Line {
+        text: output::clip(&format!("$ {name} {}", args.join(" "))),
+    });
+    let run = async {
+        let mut child = tokio::process::Command::new(name)
+            .args(args)
+            .env("LC_ALL", "C")
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .map_err(|e| format!("could not run {name}: {e}"))?;
+        let (stdout, stderr) = (child.stdout.take(), child.stderr.take());
+        let (last_out, last_err) = tokio::join!(read_live(stdout, out), read_live(stderr, out));
+        let status = child
+            .wait()
+            .await
+            .map_err(|e| format!("could not run {name}: {e}"))?;
+        Ok::<_, String>((status, last_err.or(last_out)))
+    };
+    let (status, last) = tokio::time::timeout(Duration::from_secs(600), run)
+        .await
+        .map_err(|_| format!("{name} took too long"))??;
+    let last = last.unwrap_or_else(|| "done".to_owned());
+    if status.success() {
+        Ok(last)
+    } else {
+        Err(format!("{name} failed: {last}"))
+    }
+}
+
+/// Reads a pipe to its end, sending each line to `out`. Returns the last line.
+async fn read_live<R: tokio::io::AsyncRead + Unpin>(
+    pipe: Option<R>,
+    out: OutputSink<'_>,
+) -> Option<String> {
+    let mut pipe = pipe?;
+    let mut lines = Lines::default();
+    let mut buf = [0u8; 4096];
+    let mut last = None;
+    loop {
+        let n = match pipe.read(&mut buf).await {
+            Ok(0) | Err(_) => break,
+            Ok(n) => n,
+        };
+        for line in lines.feed(&buf[..n]) {
+            out(output::classify(&line));
+            last = Some(line);
+        }
+    }
+    if let Some(line) = lines.finish() {
+        out(output::classify(&line));
+        last = Some(line);
+    }
+    last
+}
+
+type Signals = Option<std::pin::Pin<Box<zbus::MessageStream>>>;
+
+/// The next `Output` signal. Waits forever when there is no stream or it has ended.
+async fn next_signal(signals: &mut Signals) -> zbus::Message {
+    while let Some(stream) = signals.as_mut() {
+        match std::future::poll_fn(|cx| stream.as_mut().poll_next(cx)).await {
+            Some(Ok(msg)) => return msg,
+            Some(Err(_)) => {}
+            None => *signals = None,
+        }
+    }
+    std::future::pending().await
+}
+
+/// Shows the lines of one `Output` signal (one or more lines), if the helper sent it: any
+/// program on the bus can send a signal, but only the helper's lines are shown.
+async fn forward_output(
+    bus: &zbus::Connection,
+    helper: &mut Option<String>,
+    msg: &zbus::Message,
+    out: OutputSink<'_>,
+) {
+    if helper.is_none() {
+        *helper = name_owner(bus, HELPER).await;
+    }
+    let header = msg.header();
+    let sender = header.sender().map(|s| s.as_str());
+    if sender.is_none() || sender != helper.as_deref() {
+        return;
+    }
+    if let Ok(text) = msg.body().deserialize::<String>() {
+        for line in text.lines().filter(|l| !l.trim().is_empty()) {
+            out(output::classify(&output::clip(line)));
+        }
+    }
+}
+
+/// The unique name of the process that owns a bus name now.
+async fn name_owner(bus: &zbus::Connection, name: &str) -> Option<String> {
+    let reply = bus
+        .call_method(
+            Some("org.freedesktop.DBus"),
+            "/org/freedesktop/DBus",
+            Some("org.freedesktop.DBus"),
+            "GetNameOwner",
+            &(name,),
+        )
+        .await
+        .ok()?;
+    reply.body().deserialize::<String>().ok()
 }
 
 /// A `.desktop` file name with no path in it.
@@ -765,22 +900,49 @@ async fn set_wifi_power_save(uuid: &str, value: u32) -> Result<(String, Option<C
     ))
 }
 
-/// Sends an admin call to the root helper. polkit may show the password box.
-async fn helper_run(call: &Call) -> Result<(String, Option<Call>), String> {
+/// Sends an admin call to the root helper. polkit may show the password box. While it runs,
+/// the helper sends what its commands print as `Output` signals to this connection only; an
+/// older helper sends none, and the step works the same.
+async fn helper_run(call: &Call, out: OutputSink<'_>) -> Result<(String, Option<Call>), String> {
     let bus = zbus::Connection::system()
         .await
         .map_err(|e| e.to_string())?;
     let json = serde_json::to_string(call).map_err(|e| e.to_string())?;
-    let reply = bus
-        .call_method(
-            Some(HELPER),
-            HELPER_OBJECT,
-            Some(HELPER_INTERFACE),
-            "Run",
-            &(json,),
-        )
+    let rule = zbus::MatchRule::builder()
+        .msg_type(zbus::message::Type::Signal)
+        .path(HELPER_OBJECT)
+        .interface(HELPER_INTERFACE)
+        .member("Output")
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut signals = zbus::MessageStream::for_match_rule(rule, &bus, None)
         .await
-        .map_err(|e| helper_error(&e))?;
+        .ok()
+        .map(Box::pin);
+    // Only lines from the process that owns the helper's name are shown.
+    let mut helper: Option<String> = None;
+    let body = (json,);
+    let answer = bus.call_method(
+        Some(HELPER),
+        HELPER_OBJECT,
+        Some(HELPER_INTERFACE),
+        "Run",
+        &body,
+    );
+    tokio::pin!(answer);
+    let reply = loop {
+        tokio::select! {
+            reply = &mut answer => break reply,
+            msg = next_signal(&mut signals) => forward_output(&bus, &mut helper, &msg, out).await,
+        }
+    };
+    // Lines sent just before the answer can still be waiting in the stream.
+    while let Ok(msg) =
+        tokio::time::timeout(Duration::from_millis(50), next_signal(&mut signals)).await
+    {
+        forward_output(&bus, &mut helper, &msg, out).await;
+    }
+    let reply = reply.map_err(|e| helper_error(&e))?;
     let text: String = reply.body().deserialize().map_err(|e| e.to_string())?;
     let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
     let message = v
@@ -861,6 +1023,37 @@ fn helper_error(e: &zbus::Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn a_program_sends_its_lines_while_it_runs() {
+        let seen = std::sync::Mutex::new(Vec::new());
+        let out = |o: Output| {
+            if let Ok(mut s) = seen.lock() {
+                s.push(o);
+            }
+        };
+        let script = "echo one; echo two >&2; echo dlstatus:1:40:Retrieving; printf '50%%\\r60%%'";
+        let last = program_live("sh", &["-c", script], &out).await;
+        assert_eq!(last.ok().as_deref(), Some("two"));
+        let seen = seen.into_inner().unwrap_or_default();
+        let lines: Vec<&str> = seen
+            .iter()
+            .filter_map(|o| match o {
+                Output::Line { text } => Some(text.as_str()),
+                Output::Progress { .. } => None,
+            })
+            .collect();
+        assert!(matches!(&seen[0], Output::Line { text } if text.starts_with("$ sh -c echo one")));
+        for want in ["one", "two", "50%", "60%"] {
+            assert!(lines.contains(&want), "{want} in {lines:?}");
+        }
+        assert!(
+            seen.iter()
+                .any(|o| matches!(o, Output::Progress { percent, .. } if *percent == 40.0))
+        );
+        let failed = program_live("sh", &["-c", "echo why >&2; exit 2"], &|_| ()).await;
+        assert_eq!(failed.err().as_deref(), Some("sh failed: why"));
+    }
     use deecure_core::fix::DockerStart;
 
     #[test]

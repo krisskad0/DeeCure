@@ -10,6 +10,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { TasksProvider } from "./shell/Tasks";
 import { VISIBLE_PAGES } from "./visible";
 
 type Data = Record<string, unknown> & { inventory: Record<string, unknown>; snapshot: Record<string, unknown>; metrics: Record<string, unknown> };
@@ -106,7 +107,7 @@ afterEach(() => {
 
 async function visit(route: string) {
   window.location.hash = `#/${route}`;
-  const view = render(<App />);
+  const view = render(<App />, { wrapper: TasksProvider });
   for (let i = 0; i < 6; i++) {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 15));

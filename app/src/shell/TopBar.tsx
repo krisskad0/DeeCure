@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Top bar (docs/03-ui-design/02-shell/top-bar.md).
 
+import { getVersion } from "@tauri-apps/api/app";
+import { useEffect, useState } from "react";
 import type { AppError, Machine, StatusReport } from "../api";
 import { Icon } from "../components/Icon";
 import { ago } from "../time";
 import type { Mode, Range } from "../ui";
 import { Segmented } from "./Segmented";
+import { type OpenTask, UpdateButton } from "./UpdateButton";
 
 export type { Mode, Range };
 
@@ -36,8 +39,15 @@ export function TopBar(props: {
   onSearch: () => void;
   onBell: (anchor: HTMLElement) => void;
   onMachine: (anchor: HTMLElement) => void;
+  /** Shows a running task in the fix drawer (the update button uses it). */
+  onOpenTask: OpenTask;
 }) {
   const { machine, report, error, now } = props;
+  // This window's own version, shown very small under the name.
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    getVersion().then(setVersion, () => setVersion(null));
+  }, []);
   return (
     <header className="topbar">
       <button className="ibtn menu-btn" type="button" aria-label="Open navigation" onClick={props.onMenu}>
@@ -49,7 +59,10 @@ export function TopBar(props: {
             <path d="M2.5 13h4l2.2-6 3.6 11 3-8 1.5 3H21.5" />
           </svg>
         </span>
-        <span className="wordmark">DeeCure</span>
+        <span className="brand-text">
+          <span className="wordmark">DeeCure</span>
+          {version && <span className="brand-version">v{version}</span>}
+        </span>
       </div>
       <button className="machine" type="button" aria-label="Machines" onClick={(e) => props.onMachine(e.currentTarget)}>
         <span className="dot" />
@@ -70,6 +83,7 @@ export function TopBar(props: {
         {error ? "Agent not reachable" : report?.checked_at ? `Live · checked ${ago(report.checked_at, now)}` : "Connecting…"}
       </span>
       <Segmented label="View level" className="mode-seg" options={MODES} value={props.mode} onChange={props.onMode} />
+      <UpdateButton onOpenTask={props.onOpenTask} />
       <button
         className="ibtn bell"
         type="button"

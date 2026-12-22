@@ -57,7 +57,9 @@ Each page starts with the answer: a few counts, a green line when all is fine, o
 2. DeeCure shows each step: what it does, whether it can be undone, and (in Expert) the exact command.
 3. Untick any step you do not want.
 4. Click **Apply**. Steps marked **Admin** ask for your password (Full access only; in Basic access they are locked).
-5. DeeCure checks again and tells you if the problem is gone.
+5. A progress bar shows how far it is, and **Output** shows each command and what it prints, as it happens.
+6. You do not have to wait: click **Run in the background** (or press Esc) and use the rest of DeeCure. The fix keeps running in a small card at the bottom right. Click the card to see it again. You can run more than one fix at a time.
+7. DeeCure checks again and tells you if the problem is gone.
 
 Every fix is listed in **Activity › DeeCure Actions**, with **Undo** when it can be undone.
 
@@ -134,10 +136,11 @@ In **Power › Sleep**: stop a device waking the computer, and let devices save 
 
 - **Check for updates:** every day (the default), every week, or never. Checking only asks GitHub for DeeCure's release list; nothing about your computer is sent.
 - **Releases:** pre-releases too (the default, while there is no stable release), or stable only.
+- **Update button:** when a new version is out, an **Update** button appears at the top right, next to the bell. One click installs it (it asks for your password) and shows its progress. The small version number under the DeeCure name says which version you use now.
 - **Install updates:** **Ask me first** (the default): when a new version is out, you get one notification, and **Install** shows the steps and asks for your password. **Automatically:** a small timer installs new versions by itself, not on a metered connection; setting it up asks for your password once.
 - **Check now** looks right away.
 
-After an update, an open DeeCure window says "DeeCure was updated. Opening the new version..." and opens the new version by itself, on the same page. It waits while a fix is still open. You also get a notification that it was updated. Before anything is installed, every package is checked against the release's checksums and its own name and version, and only a newer version is accepted.
+After an update, an open DeeCure window says "DeeCure was updated. Opening the new version..." and opens the new version by itself, on the same page. It waits while a fix is still open or still running. You also get a notification that it was updated. Before anything is installed, every package is checked against the release's checksums and its own name and version, and only a newer version is accepted.
 
 ## 11. Settings worth knowing
 

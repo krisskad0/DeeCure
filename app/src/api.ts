@@ -1449,8 +1449,21 @@ export function getFixPlan(action: string, subject?: string): Promise<FixPlan> {
   return invoke<FixPlan>("fix_plan", { action, subject: subject ?? null });
 }
 
-export function applyFix(plan: FixPlan, chosen: string[]): Promise<{ run: FixRun }> {
-  return invoke<{ run: FixRun }>("fix_apply", { plan, chosen });
+/** One piece of live output from a step: a line its command printed, or apt's progress. */
+export type FixOutput = { kind: "line"; text: string } | { kind: "progress"; phase: "download" | "install"; percent: number; text: string };
+
+/** The `fix-output` event: live output of `step` in the fix started as `task`. */
+export type FixOutputEvent = { task: string; step: string } & FixOutput;
+
+/** The `fix-progress` event: a step of the fix started as `task` has finished. */
+export interface FixStepEvent {
+  task: string;
+  result: StepResult;
+}
+
+/** Runs the chosen steps. `task` marks this run's events, as several fixes can run at once. */
+export function applyFix(plan: FixPlan, chosen: string[], task: string): Promise<{ run: FixRun }> {
+  return invoke<{ run: FixRun }>("fix_apply", { task, plan, chosen });
 }
 
 export function getFixRuns(): Promise<FixRun[]> {

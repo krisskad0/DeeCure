@@ -6,9 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Fixes run in the background.** After **Apply**, a progress bar shows how far a fix is (for package installs and updates, apt's own percent), and **Output** shows each command and every line it prints, as it happens, with a **Copy** button. Click **Run in the background** (or press Esc) and keep using DeeCure: the fix goes on in a small card at the bottom right, which opens it again. More than one fix can run at a time, and a short message says when one ends.
+- **An Update button at the top right**, next to the bell, only while a new DeeCure version is ready. One click installs it (it asks for your password) and shows its progress; while it installs, the button says how far it is. Not shown when Software Updater updates DeeCure.
+- **The version under the DeeCure name**, very small, in the top left corner.
+
 ### Fixed
 
-- **After an update, the open window opens the new version by itself**, on the same page, instead of still showing the old version and its Install button until you close it. It waits while a fix is still open.
+- **After an update, the open window opens the new version by itself**, on the same page, instead of still showing the old version and its Install button until you close it. It waits while a fix is still open or still running.
 
 ## [0.1.0-alpha.14] - 2026-12-10
 

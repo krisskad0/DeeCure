@@ -3,7 +3,7 @@
 // Spec: docs/03-ui-design/02-shell/
 
 import { REFRESH_EVENT, type TempUnit } from "./units";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type AppError, type Machine, type StatusReport, getMachine, getStatus, refreshNow, toAppError } from "./api";
 import { NotBuilt } from "./pages/NotBuilt";
 import { OverviewScore } from "./pages/overview/HealthScore";
@@ -57,6 +57,7 @@ import { useRoute } from "./route";
 import { CommandPalette } from "./shell/CommandPalette";
 import { ReportContext } from "./report";
 import { FixContext, FixDrawer } from "./shell/FixDrawer";
+import { FIX_CHECKED_EVENT, TaskDock, isBusy, useTasks } from "./shell/Tasks";
 import { Onboarding } from "./shell/Onboarding";
 import { PageHeader } from "./shell/PageHeader";
 import { MachinesPopover, NotificationsPopover } from "./shell/Popovers";
@@ -146,10 +147,19 @@ export default function App() {
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [popover, setPopover] = useState<{ kind: "bell" | "machine"; anchor: HTMLElement } | null>(null);
-  const [fix, setFix] = useState<{ action: string; subject?: string } | null>(null);
-  const openFix = useCallback((action: string, subject?: string) => setFix({ action, subject }), []);
-  // After an update, the new version opens by itself (never while a fix is open).
-  useRestartAfterUpdate(fix !== null);
+  const [fix, setFix] = useState<{ action: string; subject?: string; task?: string } | null>(null);
+  const { tasks } = useTasks();
+  // The same fix already running in the background opens that task, not a second copy.
+  const running = useRef(tasks);
+  running.current = tasks;
+  const closeFix = useCallback(() => setFix(null), []);
+  const openTask = useCallback((t: { id: string; action: string; subject?: string }) => setFix({ action: t.action, subject: t.subject, task: t.id }), []);
+  const openFix = useCallback((action: string, subject?: string) => {
+    const same = running.current.find((t) => isBusy(t) && t.action === action && t.subject === subject);
+    setFix({ action, subject, task: same?.id });
+  }, []);
+  // After an update, the new version opens by itself (never while a fix is open or running).
+  useRestartAfterUpdate(fix !== null || tasks.some(isBusy));
 
   // Re-render everything when the temperature unit changes.
   usePref<TempUnit>("temp", "celsius");
@@ -175,6 +185,18 @@ export default function App() {
   useEffect(() => {
     getMachine().then(setMachine, () => setMachine(null));
   }, []);
+
+  // A fix has run and been checked (also in the background): everything shows the change at
+  // once (such as a container that stopped), not at its next timed reload.
+  useEffect(() => {
+    const onChecked = (e: Event) => {
+      void refresh();
+      void optimizeChanged((e as CustomEvent<{ action: string }>).detail.action);
+      window.dispatchEvent(new Event(REFRESH_EVENT));
+    };
+    window.addEventListener(FIX_CHECKED_EVENT, onChecked);
+    return () => window.removeEventListener(FIX_CHECKED_EVENT, onChecked);
+  }, [refresh]);
 
   // An old link to a merged sub-page scrolls to its part once the page is drawn.
   useEffect(() => {
@@ -266,22 +288,20 @@ export default function App() {
         onSearch={() => setPalette(true)}
         onBell={(anchor) => setPopover({ kind: "bell", anchor })}
         onMachine={(anchor) => setPopover({ kind: "machine", anchor })}
+        onOpenTask={openTask}
       />
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
       {fix && (
         <FixDrawer
+          key={fix.task ?? `${fix.action}/${fix.subject ?? ""}`}
           action={fix.action}
           subject={fix.subject}
-          onClose={() => setFix(null)}
-          onDone={() => {
-            void refresh();
-            void optimizeChanged(fix.action);
-            // The page shows what changed at once (such as a container that stopped), not at
-            // its next timed reload.
-            window.dispatchEvent(new Event(REFRESH_EVENT));
-          }}
+          task={fix.task}
+          onTask={(task) => setFix((f) => (f ? { ...f, task } : f))}
+          onClose={closeFix}
         />
       )}
+      <TaskDock onOpen={openTask} />
       {popover?.kind === "bell" && (
         <NotificationsPopover anchor={popover.anchor} findings={all} now={now} onClose={() => setPopover(null)} />
       )}

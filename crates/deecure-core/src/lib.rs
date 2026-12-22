@@ -18,6 +18,7 @@ mod id;
 pub mod local;
 mod metric;
 pub mod notify;
+pub mod output;
 pub mod report;
 pub mod rpc;
 mod severity;

@@ -3,8 +3,10 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 import { IconButton } from "../components/Button";
+import type { IconName } from "../spec/icons";
 
-export function Drawer(props: { title: string; subtitle?: string; note?: string; actions?: ReactNode; onClose: () => void; children: ReactNode }) {
+/** `closeLabel` and `closeIcon` change the top-right button, such as "Run in the background" while a fix runs. */
+export function Drawer(props: { title: string; subtitle?: string; note?: string; actions?: ReactNode; closeLabel?: string; closeIcon?: IconName; onClose: () => void; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   const { onClose } = props;
   useEffect(() => {
@@ -22,7 +24,7 @@ export function Drawer(props: { title: string; subtitle?: string; note?: string;
             <h2>{props.title}</h2>
             {props.subtitle && <div className="drawer-sub">{props.subtitle}</div>}
           </div>
-          <IconButton icon="x" label="Close" onClick={onClose} />
+          <IconButton icon={props.closeIcon ?? "x"} label={props.closeLabel ?? "Close"} onClick={onClose} />
         </header>
         <div className="drawer-body">{props.children}</div>
         {(props.note || props.actions) && (

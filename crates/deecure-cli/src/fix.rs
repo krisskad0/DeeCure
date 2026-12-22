@@ -99,14 +99,19 @@ pub fn fix(
         return fail("could not start");
     };
     let chosen: Vec<String> = plan.steps.iter().map(|s| s.id.clone()).collect();
-    let run = rt.block_on(deecure_fix::apply(&plan, &chosen, |r| {
-        println!(
-            "  {} {}: {}",
-            if r.ok { "✓" } else { "✗" },
-            r.title,
-            r.message
-        )
-    }));
+    let run = rt.block_on(deecure_fix::apply(
+        &plan,
+        &chosen,
+        |r| {
+            println!(
+                "  {} {}: {}",
+                if r.ok { "✓" } else { "✗" },
+                r.title,
+                r.message
+            )
+        },
+        &|_, _| (),
+    ));
     match client::call::<i64>(socket, method::FIX_RECORD, Some(json!({ "run": run }))) {
         Ok(id) => println!(
             "Saved as #{id}. {}",

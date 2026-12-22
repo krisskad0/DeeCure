@@ -203,6 +203,7 @@ pub fn install(version: &str) -> Result<String, String> {
             update::REPO
         );
         let sums_path = dir.join("SHA256SUMS");
+        crate::stream::say(&format!("Downloading the checksums of DeeCure {version}"));
         download(&format!("{base}/SHA256SUMS"), &sums_path)?;
         let sums = parse_sums(&std::fs::read_to_string(&sums_path).map_err(|e| e.to_string())?);
         let mut files = Vec::new();
@@ -215,7 +216,9 @@ pub fn install(version: &str) -> Result<String, String> {
                 "release {version} has no {package} package for {arch}"
             ))?;
             let path = dir.join(&name);
+            crate::stream::say(&format!("Downloading {name}"));
             download(&format!("{base}/{name}"), &path)?;
+            crate::stream::say(&format!("Checking {name}"));
             let actual = run("/usr/bin/sha256sum", &[&path.to_string_lossy()])?;
             if actual.split_whitespace().next() != Some(hash.as_str()) {
                 return Err(format!(

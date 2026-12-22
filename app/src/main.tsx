@@ -3,6 +3,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { TasksProvider } from "./shell/Tasks";
 import { ToastProvider } from "./shell/Toast";
 import { restorePlace } from "./shell/restartAfterUpdate";
 import "@fontsource-variable/ubuntu-sans";
@@ -21,7 +22,9 @@ if (root) {
   createRoot(root).render(
     <StrictMode>
       <ToastProvider>
-        <App />
+        <TasksProvider>
+          <App />
+        </TasksProvider>
       </ToastProvider>
     </StrictMode>,
   );

@@ -18,7 +18,7 @@ The code is `crates/deecure-helper`. It is installed as `/usr/libexec/deecure/de
 
 | Method | What it does |
 | --- | --- |
-| `Run(call)` | One admin fix step: a JSON fix call (`deecure_core::fix::Call`). Unknown operations cannot be read; user-level operations are refused. |
+| `Run(call)` | One admin fix step: a JSON fix call (`deecure_core::fix::Call`). Unknown operations cannot be read; user-level operations are refused. While it runs, every command and every line it prints (and DeeCure's own lines, such as "Downloading …" for an update) go back as `Output(text)` signals, a few lines per signal. They are sent to the caller only (a unicast signal to its bus name), never broadcast. apt also gets `-o APT::Status-Fd=1`, so the window can show its percent; those status lines stay out of the step's message. The caller shows only signals from the helper name's owner. An older app ignores them; an older helper sends none, and the step works the same (`crates/deecure-helper/src/stream.rs`). |
 | `Read(what, arg)` | An admin read-out from a fixed list (below). Unknown names, and an argument where none is taken, are refused. |
 | `Version` (property) | The helper's version, no approval needed |
 
