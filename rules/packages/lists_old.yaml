@@ -1,0 +1,11 @@
+id: packages.lists_old
+category: packages
+name: "Package lists old"
+for_each: integrity
+title: "Package lists are old"
+explain: "{item.detail} Security updates released since then are not seen. Refresh the lists; if it fails again, a software source has a problem."
+severity:
+  warning: "item.check == 'lists_old' and net.default_route == 1"
+fixes:
+  - action: packages.refresh_lists
+learn_more: topics/packages/package-system

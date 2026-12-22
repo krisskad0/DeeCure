@@ -1,0 +1,8 @@
+id: system.desktop_crashing
+category: system
+name: "Desktop crashing"
+title: "The desktop keeps crashing"
+explain: "GNOME Shell or the sign-in screen crashed {log.desktop_crashes_1h} times in the last hour, so apps close or the session ends. Look in Activity for the last extension or driver change."
+severity:
+  warning: "log.desktop_crashes_1h >= 3"
+learn_more: topics/accounts/sign-in

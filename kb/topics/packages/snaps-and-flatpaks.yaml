@@ -1,0 +1,9 @@
+title: "Snap and Flatpak apps that will not open"
+summary: "On Ubuntu, Firefox, the App Center, and Thunderbird are snaps. When snapd stops or a base snap or Flatpak runtime is missing, those apps do not open, and people blame the apps."
+steps:
+  - "snapd stopped or masked: use the fix button, or run sudo systemctl unmask snapd.service snapd.socket and then sudo systemctl enable --now snapd.socket snapd.service."
+  - "snapd removed: put it back with sudo apt-get install snapd."
+  - "A missing base snap: use the fix button, or run sudo snap install <base>."
+  - "Snap changes keep failing: run snap changes, then snap tasks <id> for the failing one to see the error."
+  - "A missing Flatpak runtime: use the fix button, or run flatpak install <runtime> (add --user for an app installed for you only)."
+notes: "A computer where Snap was removed on purpose (no snaps installed) never sees these warnings."

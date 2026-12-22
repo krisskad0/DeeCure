@@ -1,0 +1,11 @@
+id: security.system_permissions
+category: security
+name: "System path permissions"
+for_each: integrity
+title: "{item.subject} has the wrong permissions"
+explain: "{item.detail} Sign-in, sudo, and apps that need a temporary folder can fail, and a folder others can write is a security hole."
+severity:
+  critical: "item.check == 'permissions'"
+fixes:
+  - action: security.reset_permissions
+learn_more: topics/system/system-files

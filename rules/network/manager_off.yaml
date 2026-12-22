@@ -1,0 +1,11 @@
+id: network.manager_off
+category: network
+name: "NetworkManager off"
+for_each: integrity
+title: "NetworkManager is turned off"
+explain: "{item.detail} There is no Wi-Fi or wired network, and the network icon is gone."
+severity:
+  critical: "item.check == 'nm_off'"
+fixes:
+  - action: network.start_network_manager
+learn_more: topics/network/network-setup

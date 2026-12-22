@@ -1,0 +1,9 @@
+id: accounts.no_admin
+category: accounts
+name: "No admin account"
+for_each: integrity
+title: "No account can act as admin"
+explain: "{item.detail} Nobody can install updates or fix anything. The help page shows the recovery steps."
+severity:
+  critical: "item.check == 'no_admin'"
+learn_more: topics/accounts/admin-rights

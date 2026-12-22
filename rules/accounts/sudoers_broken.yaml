@@ -1,0 +1,11 @@
+id: accounts.sudoers_broken
+category: accounts
+name: "sudoers broken"
+for_each: integrity
+title: "sudo is broken by a sudoers mistake"
+explain: "{item.detail} Every sudo command fails. DeeCure never edits sudoers itself. Run `pkexec visudo` (polkit still works) to fix the file, or turn off a broken file in /etc/sudoers.d."
+severity:
+  critical: "item.check == 'sudoers'"
+fixes:
+  - action: accounts.disable_sudoers_file
+learn_more: topics/accounts/admin-rights

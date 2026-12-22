@@ -1,0 +1,9 @@
+id: services.login_screen_failed
+category: services
+name: "Sign-in screen failed"
+for_each: services
+title: "The sign-in screen has stopped"
+explain: "{item.name} failed, so the sign-in screen will not show after the next restart. Restart the computer; if it stays, the help page shows what to check."
+severity:
+  critical: "item.active == 'failed' and (item.name == 'gdm.service' or item.name == 'gdm3.service' or item.name == 'lightdm.service' or item.name == 'sddm.service' or item.name == 'display-manager.service')"
+learn_more: topics/accounts/sign-in

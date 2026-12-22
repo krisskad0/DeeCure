@@ -16,6 +16,8 @@ import { useUi } from "../ui";
 import { useFix } from "../shell/FixDrawer";
 import { href } from "../route";
 import { PAGES } from "../spec/pages";
+import { isBreakageRule } from "../breakage";
+import { JustBefore } from "../components/JustBefore";
 
 export function IssuesPanel(props: {
   title: string;
@@ -96,6 +98,7 @@ function Body({ findings, report, error, now, compact }: { findings: Finding[]; 
             </div>
             <div className="issue-title">{f.title}</div>
             <p className="issue-explain">{f.explain}</p>
+            {isBreakageRule(f.rule) && <JustBefore firstSeen={f.first_seen} />}
             <HowTo topic={kbTopic(kb, f.rule)} />
             <div className="ic-foot">
               {mode === "expert" && (

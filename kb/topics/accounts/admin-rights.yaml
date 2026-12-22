@@ -1,0 +1,8 @@
+title: "When admin rights stop working"
+summary: "Without working admin rights, nothing else can be fixed from inside Ubuntu. DeeCure's helper uses polkit, not sudo, so it can still help when sudo itself is broken."
+steps:
+  - "sudo broken by a sudoers mistake: run pkexec visudo (polkit still works) and fix the line shown. For a file in /etc/sudoers.d, the fix button turns it off by renaming it."
+  - "sudo lost its special permission: use the fix button, or run pkexec apt-get install --reinstall sudo."
+  - "No account can act as admin: start the computer in recovery mode (hold Shift or press Esc at start, choose Advanced options, then recovery mode, then root), and run usermod -aG sudo <your name>."
+  - "You are no longer an admin: ask another admin to run sudo usermod -aG sudo <your name>, then sign out and in again."
+notes: "DeeCure never edits /etc/sudoers itself: a wrong edit locks everyone out. The sudoers and admin account checks run once a day as root (deecure-health.timer) and keep no names or passwords."

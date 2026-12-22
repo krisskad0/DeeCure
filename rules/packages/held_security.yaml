@@ -1,0 +1,11 @@
+id: packages.held_security
+category: packages
+name: "Held package blocks a security update"
+for_each: integrity
+title: "A held package blocks a security update"
+explain: "{item.detail} That security problem stays open while the hold stays. Remove the hold if you do not need it."
+severity:
+  warning: "item.check == 'held_security'"
+fixes:
+  - action: packages.unhold
+learn_more: topics/packages/package-system

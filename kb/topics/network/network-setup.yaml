@@ -1,0 +1,8 @@
+title: "Network set-up mistakes"
+summary: "When NetworkManager is off, /etc/resolv.conf is broken, or /etc/hosts lacks the computer's name, the network or name lookups fail even though the router works."
+steps:
+  - "NetworkManager off: use the fix button, or run sudo systemctl unmask NetworkManager.service and sudo systemctl enable --now NetworkManager.service."
+  - "DNS set-up broken: use the fix button. It points /etc/resolv.conf back to /run/systemd/resolve/stub-resolv.conf and keeps the old one for the undo."
+  - "/etc/hosts lacks the computer's name: use the fix button. It adds the line 127.0.1.1 <name>, as Ubuntu does."
+  - "A netplan file error: run sudo netplan get to see the file and line, fix it with sudoedit, then run sudo netplan try."
+notes: "On a server that uses systemd-networkd instead of NetworkManager, the NetworkManager check does not apply."

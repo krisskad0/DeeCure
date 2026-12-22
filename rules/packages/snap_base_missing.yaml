@@ -1,0 +1,11 @@
+id: packages.snap_base_missing
+category: packages
+name: "Base snap missing"
+for_each: integrity
+title: "{item.subject} is missing its base snap"
+explain: "{item.detail} That app will not open until the base is installed."
+severity:
+  warning: "item.check == 'snap_base_missing'"
+fixes:
+  - action: packages.install_snap_base
+learn_more: topics/packages/snaps-and-flatpaks

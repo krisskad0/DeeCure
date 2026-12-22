@@ -8,7 +8,8 @@ explain: >
   shows why.
 severity:
   # A service started by a timer is a scheduled job: jobs.job_failed reports it.
-  warning: "item.active == 'failed' and not item.timer"
+  # A sign-in screen that failed has its own warning (services.login_screen_failed).
+  warning: "item.active == 'failed' and not item.timer and item.name != 'gdm.service' and item.name != 'gdm3.service' and item.name != 'lightdm.service' and item.name != 'sddm.service' and item.name != 'display-manager.service'"
 fixes:
   - action: services.restart
 learn_more: topics/services/failed-service

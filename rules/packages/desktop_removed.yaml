@@ -1,0 +1,11 @@
+id: packages.desktop_removed
+category: packages
+name: "Desktop package removed"
+for_each: integrity
+title: "The desktop package {item.subject} was removed"
+explain: "{item.detail} The next `apt autoremove` in a terminal would remove most of the desktop. Putting the package back keeps it safe."
+severity:
+  warning: "item.check == 'desktop_removed'"
+fixes:
+  - action: packages.restore
+learn_more: topics/packages/core-packages

@@ -1,0 +1,9 @@
+id: system.kernel_files_removed
+category: system
+name: "Running kernel's files removed"
+for_each: integrity
+title: "The running kernel's files were removed"
+explain: "{item.detail} New USB devices, Wi-Fi, and drivers cannot load until a restart. Restart now."
+severity:
+  warning: "item.check == 'modules_missing'"
+learn_more: topics/system/release-and-kernel

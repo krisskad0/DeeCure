@@ -1,0 +1,9 @@
+id: packages.source_error
+category: packages
+name: "Software source error"
+for_each: integrity
+title: "A software source has errors"
+explain: "apt says: {item.detail} Updates from that source stop. Open the file and fix or remove the line."
+severity:
+  warning: "item.check == 'source_error'"
+learn_more: topics/packages/package-system

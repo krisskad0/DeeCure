@@ -1,0 +1,11 @@
+id: packages.python_swapped
+category: packages
+name: "System Python swapped"
+for_each: integrity
+title: "The system Python was swapped"
+explain: "{item.detail} Ubuntu's own Python tools are built for one version and fail with import errors on another. Reinstalling python3-minimal puts the right link back."
+severity:
+  critical: "item.check == 'python_swapped'"
+fixes:
+  - action: packages.restore
+learn_more: topics/packages/core-packages

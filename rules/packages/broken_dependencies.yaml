@@ -1,0 +1,11 @@
+id: packages.broken_dependencies
+category: packages
+name: "Broken package dependencies"
+for_each: integrity
+title: "Packages have broken dependencies"
+explain: "{item.detail} apt refuses to install anything else, including security updates, until this is repaired. The repair is shown first and stops if it would remove a package the system needs."
+severity:
+  critical: "item.check == 'broken_deps'"
+fixes:
+  - action: packages.fix_dependencies
+learn_more: topics/packages/package-system

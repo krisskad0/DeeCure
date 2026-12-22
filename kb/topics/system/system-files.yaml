@@ -1,0 +1,9 @@
+title: "System files changed by hand"
+summary: "A chmod -R or chown -R on the wrong folder, or a program installed by hand into /usr/local, can break many unrelated things at once."
+steps:
+  - "Wrong permissions on a system path: use the fix button. It sets that one path back to Ubuntu's mode and owner, never the folders inside it."
+  - "A program or library in /usr/local hides a system one: remove the file named in the warning if you did not put it there on purpose (sudo rm /usr/local/bin/<name>), then run sudo ldconfig for a library."
+  - "/etc/ld.so.preload in use: if you do not know the library on that line, remove the line with sudoedit /etc/ld.so.preload, and check the computer for malware (Security › Malware)."
+  - "A broken system link: use the fix button, or run sudo update-alternatives --auto <name>."
+  - "Core package files changed: use the fix button to reinstall the package, or run sudo apt-get install --reinstall <package>."
+notes: "Every path and mode DeeCure checks is Ubuntu's own default. Settings files in /etc that you changed on purpose are not counted as changed files."

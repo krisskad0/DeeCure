@@ -16,7 +16,7 @@ Each group answers one plain question:
 
 | Group | Page | ID | Icon | Initial status | Sidebar mark | Sub-pages (ID: label) |
 | --- | --- | --- | --- | --- | --- | --- |
-|  | Overview | `overview` | `grid` | {crit:Critical} | Count pill (9) | `summary`: Summary · `issues`: Issues (count 9, red) · `score`: Health Score |
+|  | Overview | `overview` | `grid` | {crit:Critical} | Count pill (9) | `summary`: Summary · `issues`: Issues (count 9, red) · `check`: System Check · `score`: Health Score |
 | Monitor | Performance | `performance` | `perf` | {ok:Healthy} | - | `cpu`: CPU · `memory`: Memory · `disk`: Disk I/O · `network`: Network · `gpu`: GPU · `pressure`: Pressure (PSI) |
 | Monitor | Logs | `logs` | `logs` | {warn:Warning} | Yellow dot | `journal`: Journal · `errors`: Errors and crashes (count 37) |
 | Monitor | Activity | `activity` | `hist` | {ok:Healthy} | - | `timeline`: Timeline · `config`: Config Changes |
@@ -71,7 +71,7 @@ Beginner (the default [view level](../../01-product/view-levels.md)) keeps the a
 
 | Page | Sub-pages in Beginner mode |
 | --- | --- |
-| Overview | all: Summary, Issues, Health Score |
+| Overview | all: Summary, Issues, System Check, Health Score |
 | Performance | CPU, Memory, Disk I/O, Network, GPU (not Pressure (PSI), a kernel stall measure) |
 | Activity | Timeline |
 | Power | all: Battery, Power Profile, Sleep |

@@ -1,0 +1,11 @@
+id: packages.python_missing
+category: packages
+name: "System Python missing"
+for_each: integrity
+title: "The system Python is missing"
+explain: "{item.detail} Software Updater, automatic updates, add-apt-repository, and many system services are Python programs, so they stop working. Putting the package back fixes it."
+severity:
+  critical: "item.check == 'python_missing'"
+fixes:
+  - action: packages.restore
+learn_more: topics/packages/core-packages

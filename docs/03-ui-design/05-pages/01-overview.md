@@ -203,3 +203,17 @@ Gauge: value **82**, subtitle "out of 100", arc color `warn` (by score: ≥90 ok
 ---
 
 [Index](README.md) · Next: [Performance](02-performance.md) →
+
+## Overview › System Check: `overview/check`
+
+The parts of Ubuntu that break when software is removed, replaced, or set up wrong ([What can break the system](../../01-product/system-breakage/README.md)). The checks are read only and run every 15 minutes.
+
+1. **Area cards**: "What can break this system" · span 12
+- Subtitle: "Software removed, replaced, or set up wrong. Checked every 15 minutes, read only."
+- One card per area, in this order: Core packages, Package system, Start-up, Sign-in and desktop, Admin rights, System files, Network set-up, Release and kernel, Snap and Flatpak.
+- Each card shows the area name, a badge (the worst level found, or green "OK"), one muted line on what the area covers, and the result: "Nothing broken", the one problem's title, or "N problems: <first title>, …".
+- Before the first check: "The first check runs a minute after DeeCure starts."
+
+2. **Issue cards**: "Problems found" · span 12
+- Subtitle: "Each shows the change recorded just before it started".
+- The same cards as Overview › Issues, only for this catalog's warnings. Each card also lists the package and config file changes from the hour before the warning started to 15 minutes after, closest first ("python3 removed, 12 minutes before"). When there is none: "No change was recorded just before; this may be older than DeeCure's history." The same list shows on these warnings in Overview › Issues.

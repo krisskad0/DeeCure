@@ -1,0 +1,11 @@
+id: accounts.shell_missing
+category: accounts
+name: "Shell missing"
+for_each: integrity
+title: "Your shell does not work"
+explain: "{item.detail} No terminal opens, and a text sign-in fails."
+severity:
+  critical: "item.check == 'shell_missing'"
+fixes:
+  - action: accounts.reset_shell
+learn_more: topics/accounts/sign-in

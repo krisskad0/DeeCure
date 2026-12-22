@@ -1,0 +1,12 @@
+title: "Problems that show at the next restart"
+summary: "A wrong line in /etc/fstab, a kernel without its start-up file, a driver not built for the next kernel, or a masked system part hide until the next restart. Then the computer stops at a black screen or an emergency shell."
+steps:
+  - "fstab error for a USB or network disk: use the fix button to add nofail to that line, so the computer starts without the disk. DeeCure keeps a copy of the file for the undo."
+  - "fstab error for another line: open /etc/fstab with sudoedit /etc/fstab and fix or remove the line. Check the disk's UUID with lsblk -f."
+  - "A kernel without a start-up file: use the fix button, or run sudo update-initramfs -c -k <version>."
+  - "A driver not built for the next kernel: use the fix button, or run sudo dkms autoinstall -k <version>, before you restart."
+  - "Starts without the desktop: use the fix button, or run sudo systemctl set-default graphical.target."
+  - "A masked system part: use the fix button, or run sudo systemctl unmask <unit>."
+  - "The boot menu names a missing kernel: use the fix button, or run sudo update-grub."
+  - "If the computer already stops in emergency mode, type the root password or press Enter, run nano /etc/fstab, fix the line, and restart."
+notes: "DeeCure cannot test a restart. It checks the files a restart needs. It never adds nofail to the main disk, /boot, or /home."

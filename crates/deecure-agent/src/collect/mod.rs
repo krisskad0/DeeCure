@@ -19,6 +19,7 @@ mod diskio;
 mod filesystems;
 mod gpu;
 mod health;
+pub(crate) mod integrity;
 mod memory;
 mod network;
 mod pressure;
@@ -49,6 +50,7 @@ pub use diskio::DiskIo;
 pub use filesystems::{Filesystems, FsUsage};
 pub use gpu::GpuBusy;
 pub use health::{Health, HealthSlow};
+pub use integrity::Integrity;
 pub use memory::Memory;
 pub use network::Network;
 pub use pressure::Pressure;
@@ -62,6 +64,9 @@ pub const EVERY: Duration = Duration::from_secs(60);
 /// clock: an extra run (after a fix) does not bring them forward. A little early still counts,
 /// so timer jitter never skips one.
 const SLOW_EVERY_MS: i64 = 5 * 60_000 - 5_000;
+
+/// Whether this user was an admin at the last integrity check ("you are no longer an admin").
+const WAS_ADMIN_SETTING: &str = "integrity.was_admin";
 
 /// Minutes since the last reading, for counters of "minutes in a row". At most `max` (one
 /// regular interval): an extra reading, such as after a fix, adds only the time that really
@@ -154,6 +159,11 @@ pub async fn run(
     let mut backups = Backups::default();
     let mut containers = Containers;
     let mut traffic = AppTraffic::default();
+    let mut integrity = Integrity::default();
+    integrity.was_admin = store::lock(&store)
+        .setting::<bool>(WAS_ADMIN_SETTING)
+        .ok()
+        .flatten();
     // Collectors that are failing right now, so each failure is logged once, not every minute.
     let mut failing = HashSet::new();
     let mut timer = interval(EVERY);
@@ -162,10 +172,10 @@ pub async fn run(
     let (mut services_at, mut slow_at) = (None, None);
     loop {
         // Every minute, or right away when a fix asks for a fresh check.
-        tokio::select! {
-            _ = timer.tick() => {}
-            () = recheck.notified() => {}
-        }
+        let forced = tokio::select! {
+            _ = timer.tick() => false,
+            () = recheck.notified() => true,
+        };
         let now = Timestamp::now();
         let mut sample = Sample::default();
         for collector in &mut collectors {
@@ -186,6 +196,18 @@ pub async fn run(
             slow_at = Some(now);
             let result = health_slow.collect(&root, now).await;
             merge(&mut sample, &mut failing, HealthSlow::NAME, result);
+        }
+        // Every 15 minutes, and right after a fix so a repaired problem clears at once.
+        if forced || integrity.due(now) {
+            let before = integrity.was_admin;
+            let result = integrity.collect(&root, now).await;
+            merge(&mut sample, &mut failing, Integrity::NAME, result);
+            if let Some(admin) = integrity.was_admin
+                && before != Some(admin)
+                && let Err(e) = store::lock(&store).set_setting(WAS_ADMIN_SETTING, &admin)
+            {
+                eprintln!("deecure-agent: could not save {WAS_ADMIN_SETTING}: {e}");
+            }
         }
         let result = traffic.collect(&root, now).await;
         merge(&mut sample, &mut failing, AppTraffic::NAME, result);

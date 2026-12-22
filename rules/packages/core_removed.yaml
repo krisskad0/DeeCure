@@ -1,0 +1,11 @@
+id: packages.core_removed
+category: packages
+name: "Core part removed"
+for_each: integrity
+title: "A part the system needs was removed: {item.subject}"
+explain: "{item.detail} Putting the package back fixes it before the next restart."
+severity:
+  critical: "item.check == 'core_removed'"
+fixes:
+  - action: packages.restore
+learn_more: topics/packages/core-packages

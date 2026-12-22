@@ -1439,9 +1439,9 @@ export const USER_CALLS = [
   "update_firmware",
 ];
 
-/** True when a step needs the admin helper (and the password). Flatpak cleanup is yours unless it is the system's. */
+/** True when a step needs the admin helper (and the password). Flatpak cleanup and runtime installs are yours unless they are the system's. */
 export function callIsAdmin(call: { op: string; system?: unknown }): boolean {
-  if (call.op === "remove_unused_flatpaks") return call.system !== false;
+  if (call.op === "remove_unused_flatpaks" || call.op === "install_flatpak_runtime") return call.system !== false;
   return !USER_CALLS.includes(call.op);
 }
 

@@ -6,7 +6,7 @@
 //! Review rules (docs/02-architecture/security-model.md): no shell, fixed programs with
 //! fixed arguments, every input checked against a strict pattern and the live system.
 
-use deecure_core::fix::{Call, DockerStart};
+use deecure_core::fix::{BASE_SNAPS, Call, DockerStart, RESTORABLE_PACKAGES, UNMASKABLE_UNITS};
 
 /// One program to run, with its arguments. Never a shell.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +47,14 @@ pub trait Probe {
     fn autoremove_list(&self) -> Vec<String> {
         Vec::new()
     }
+    /// The `Priority` of a package in this release's lists (`apt-cache show`), if known.
+    fn package_priority(&self, _package: &str) -> Option<String> {
+        None
+    }
+    /// The packages `apt-get -f install` would remove now (a dry run).
+    fn fix_broken_removals(&self) -> Vec<String> {
+        Vec::new()
+    }
     /// Why purging a removed package is not safe, or `None`
     /// ([`deecure_core::cleanup::purge_risk`] on its removal script).
     fn purge_risk(&self, _package: &str) -> Option<String> {
@@ -60,6 +68,10 @@ const SNAP: &str = "/usr/bin/snap";
 const FLATPAK: &str = "/usr/bin/flatpak";
 const DPKG: &str = "/usr/bin/dpkg";
 const DKMS: &str = "/usr/sbin/dkms";
+const APT_MARK: &str = "/usr/bin/apt-mark";
+const UPDATE_INITRAMFS: &str = "/usr/sbin/update-initramfs";
+const UPDATE_GRUB: &str = "/usr/sbin/update-grub";
+const UPDATE_ALTERNATIVES: &str = "/usr/bin/update-alternatives";
 /// Hardware video-decoding drivers Optimize may install (docs/01-product/optimize-catalog.md).
 pub const VIDEO_DRIVERS: [&str; 4] = [
     "intel-media-va-driver",
@@ -78,13 +90,7 @@ fn is_unit(s: &str) -> bool {
 
 /// Debian package names: lowercase letters, digits, `+ - .`, at least two characters.
 pub fn is_package(s: &str) -> bool {
-    s.len() >= 2
-        && s.len() <= 100
-        && s.chars()
-            .next()
-            .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-        && s.chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "+-.".contains(c))
+    deecure_core::fix::is_package_name(s)
 }
 
 fn is_snap(s: &str) -> bool {
@@ -481,6 +487,122 @@ pub fn prepare(call: &Call, sys: &dyn Probe) -> Result<Vec<Command>, String> {
             }
             Ok(vec![cmd(DKMS, &["autoinstall", "-k", kernel])])
         }
+        Call::RestorePackages { packages } => {
+            if packages.is_empty() || packages.len() > 5 {
+                return Err("one to five packages".into());
+            }
+            for p in packages {
+                let core = RESTORABLE_PACKAGES.contains(&p.as_str());
+                if !is_package(p)
+                    || !(core || sys.package_priority(p).as_deref() == Some("required"))
+                {
+                    return Err(format!(
+                        "{p} is not a core package or a required package of this release"
+                    ));
+                }
+            }
+            Ok(vec![apt(
+                &["--no-remove", "install", "--reinstall", "--"],
+                packages,
+            )])
+        }
+        Call::FixBrokenDependencies => {
+            let removals = sys.fix_broken_removals();
+            if let Some(p) = removals.iter().find(|p| {
+                PROTECTED_PACKAGES.contains(&p.as_str())
+                    || RESTORABLE_PACKAGES.contains(&p.as_str())
+            }) {
+                return Err(format!(
+                    "this would remove {p}, which the system needs; DeeCure does not run it"
+                ));
+            }
+            Ok(vec![apt(&["-f", "install"], &[])])
+        }
+        Call::RefreshPackageLists => Ok(vec![cmd(APT, &["update"])]),
+        Call::SetPackageHold { package, held } => {
+            if !is_package(package) {
+                return Err(format!("{package:?} is not a package name"));
+            }
+            if !sys
+                .package_state(package)
+                .is_some_and(|s| s.starts_with('i') || s.starts_with('h'))
+            {
+                return Err(format!("{package} is not installed"));
+            }
+            let verb = if *held { "hold" } else { "unhold" };
+            Ok(vec![cmd(APT_MARK, &[verb, "--", package])])
+        }
+        Call::BuildInitramfs { kernel } => {
+            if !is_kernel(kernel) || !sys.installed_kernels().contains(kernel) {
+                return Err(format!("{kernel} is not an installed kernel"));
+            }
+            if !sys.has(UPDATE_INITRAMFS) {
+                return Err("update-initramfs is not installed".into());
+            }
+            let mode = if sys.has(&format!("/boot/initrd.img-{kernel}")) {
+                "-u"
+            } else {
+                "-c"
+            };
+            Ok(vec![cmd(UPDATE_INITRAMFS, &[mode, "-k", kernel])])
+        }
+        Call::SetDefaultTarget { target } => {
+            if !["graphical.target", "multi-user.target"].contains(&target.as_str()) {
+                return Err(format!("{target} is not a start-up target DeeCure sets"));
+            }
+            Ok(vec![cmd(SYSTEMCTL, &["set-default", "--", target])])
+        }
+        Call::UnmaskUnit { unit } => {
+            if !UNMASKABLE_UNITS.contains(&unit.as_str()) {
+                return Err(format!("{unit} is not a system part DeeCure unmasks"));
+            }
+            Ok(vec![cmd(SYSTEMCTL, &["unmask", "--", unit])])
+        }
+        Call::UpdateGrub => {
+            if !sys.has(UPDATE_GRUB) {
+                return Err("GRUB is not installed".into());
+            }
+            Ok(vec![cmd(UPDATE_GRUB, &[])])
+        }
+        Call::SetAlternativeAuto { name } => {
+            if !deecure_core::fix::is_plain_file_name(name)
+                || !sys.has(&format!("/var/lib/dpkg/alternatives/{name}"))
+            {
+                return Err(format!("{name} is not a system link"));
+            }
+            Ok(vec![cmd(UPDATE_ALTERNATIVES, &["--auto", name])])
+        }
+        Call::InstallSnap { name } => {
+            if !BASE_SNAPS.contains(&name.as_str()) {
+                return Err(format!("{name} is not a base snap DeeCure installs"));
+            }
+            if !sys.has(SNAP) {
+                return Err("snapd is not installed".into());
+            }
+            Ok(vec![cmd(SNAP, &["install", name])])
+        }
+        Call::InstallFlatpakRuntime {
+            runtime,
+            system: true,
+        } => {
+            if !deecure_core::fix::is_flatpak_ref(runtime) {
+                return Err(format!("{runtime:?} is not a Flatpak runtime"));
+            }
+            if !sys.has(FLATPAK) {
+                return Err("Flatpak is not installed".into());
+            }
+            Ok(vec![cmd(
+                FLATPAK,
+                &[
+                    "install",
+                    "--system",
+                    "-y",
+                    "--noninteractive",
+                    "--",
+                    runtime,
+                ],
+            )])
+        }
         other => Err(format!("{other:?} is not an admin action")),
     }
 }
@@ -606,6 +728,169 @@ mod tests {
         fn offered_drivers(&self) -> Vec<String> {
             vec!["nvidia-driver-550".into()]
         }
+        fn package_priority(&self, package: &str) -> Option<String> {
+            Some(
+                if package == "mawk" {
+                    "required"
+                } else {
+                    "optional"
+                }
+                .into(),
+            )
+        }
+    }
+
+    #[test]
+    fn repairs_put_back_only_core_parts() {
+        assert_eq!(
+            args(Call::RestorePackages {
+                packages: vec!["python3".into(), "mawk".into()]
+            })
+            .unwrap(),
+            [
+                "/usr/bin/apt-get",
+                "-y",
+                "-o",
+                "Dpkg::Options::=--force-confdef",
+                "-o",
+                "Dpkg::Options::=--force-confold",
+                "--no-remove",
+                "install",
+                "--reinstall",
+                "--",
+                "python3",
+                "mawk"
+            ]
+        );
+        assert_eq!(
+            args(Call::FixBrokenDependencies).unwrap()[6..],
+            ["-f", "install"]
+        );
+        assert_eq!(
+            args(Call::RefreshPackageLists).unwrap(),
+            ["/usr/bin/apt-get", "update"]
+        );
+        assert_eq!(
+            args(Call::SetPackageHold {
+                package: "htop".into(),
+                held: false
+            })
+            .unwrap(),
+            ["/usr/bin/apt-mark", "unhold", "--", "htop"]
+        );
+        assert_eq!(
+            args(Call::BuildInitramfs {
+                kernel: "6.8.0-45-generic".into()
+            })
+            .unwrap(),
+            ["/usr/sbin/update-initramfs", "-u", "-k", "6.8.0-45-generic"]
+        );
+        assert_eq!(
+            args(Call::SetDefaultTarget {
+                target: "graphical.target".into()
+            })
+            .unwrap(),
+            [
+                "/usr/bin/systemctl",
+                "set-default",
+                "--",
+                "graphical.target"
+            ]
+        );
+        assert_eq!(
+            args(Call::UnmaskUnit {
+                unit: "NetworkManager.service".into()
+            })
+            .unwrap(),
+            [
+                "/usr/bin/systemctl",
+                "unmask",
+                "--",
+                "NetworkManager.service"
+            ]
+        );
+        assert_eq!(args(Call::UpdateGrub).unwrap(), ["/usr/sbin/update-grub"]);
+        assert_eq!(
+            args(Call::SetAlternativeAuto {
+                name: "editor".into()
+            })
+            .unwrap(),
+            ["/usr/bin/update-alternatives", "--auto", "editor"]
+        );
+        assert_eq!(
+            args(Call::InstallSnap {
+                name: "core22".into()
+            })
+            .unwrap(),
+            ["/usr/bin/snap", "install", "core22"]
+        );
+        for bad in [
+            Call::RestorePackages {
+                packages: vec!["vim".into()],
+            },
+            Call::RestorePackages {
+                packages: vec!["--force-yes".into()],
+            },
+            Call::RestorePackages { packages: vec![] },
+            Call::SetPackageHold {
+                package: "notinstalled".into(),
+                held: true,
+            },
+            Call::BuildInitramfs {
+                kernel: "6.8.0-99-generic".into(),
+            },
+            Call::SetDefaultTarget {
+                target: "rescue.target".into(),
+            },
+            Call::UnmaskUnit {
+                unit: "cups.service".into(),
+            },
+            Call::SetAlternativeAuto {
+                name: "../passwd".into(),
+            },
+            Call::InstallSnap {
+                name: "firefox".into(),
+            },
+            Call::InstallFlatpakRuntime {
+                runtime: "--from=x".into(),
+                system: true,
+            },
+            Call::InstallFlatpakRuntime {
+                runtime: "org.gnome.Platform/x86_64/46".into(),
+                system: false,
+            },
+        ] {
+            assert!(prepare(&bad, &Fake).is_err(), "{bad:?}");
+        }
+        struct Removes;
+        impl Probe for Removes {
+            fn unit_loaded(&self, _: &str) -> bool {
+                false
+            }
+            fn package_state(&self, _: &str) -> Option<String> {
+                None
+            }
+            fn disabled_snaps(&self) -> Vec<(String, String)> {
+                Vec::new()
+            }
+            fn running_kernel(&self) -> String {
+                String::new()
+            }
+            fn installed_kernels(&self) -> Vec<String> {
+                Vec::new()
+            }
+            fn has(&self, _: &str) -> bool {
+                true
+            }
+            fn fix_broken_removals(&self) -> Vec<String> {
+                vec!["libfoo1".into(), "gdm3".into()]
+            }
+        }
+        assert!(
+            prepare(&Call::FixBrokenDependencies, &Removes)
+                .unwrap_err()
+                .contains("gdm3")
+        );
     }
 
     fn args(call: Call) -> Result<Vec<String>, String> {

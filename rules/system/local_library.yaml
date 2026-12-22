@@ -1,0 +1,9 @@
+id: system.local_library
+category: system
+name: "Library in /usr/local hides a system one"
+for_each: integrity
+title: "A library in /usr/local hides a system one"
+explain: "{item.detail} Every program that loads it gets the other build: crashes, or \"version not found\"."
+severity:
+  warning: "item.check == 'local_library'"
+learn_more: topics/system/system-files

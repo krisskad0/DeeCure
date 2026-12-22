@@ -1,0 +1,11 @@
+id: accounts.home_root_owned
+category: accounts
+name: "Home files owned by root"
+for_each: integrity
+title: "Files in your home belong to root"
+explain: "{item.detail} This usually happens after running a desktop app with sudo. The desktop cannot write its own files: a sign-in loop, or apps that do not start."
+severity:
+  critical: "item.check == 'home_root_owned'"
+fixes:
+  - action: accounts.fix_home_owner
+learn_more: topics/accounts/sign-in

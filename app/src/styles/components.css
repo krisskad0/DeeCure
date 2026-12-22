@@ -726,3 +726,12 @@ input[type="checkbox"]:not([role="switch"]), input[type="radio"] { accent-color:
 .release-notes .rn-group + .rn-group { margin-top: 8px; }
 .release-notes ul { margin: 0; padding-left: 18px; list-style: disc; display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
 .release-notes p { margin: 6px 0 0; font-size: 12.5px; }
+
+/* Overview › System Check: one card per area, and "just before" on each warning. */
+.check-areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.check-area { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.check-area-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.check-area-name { font-weight: 600; }
+.check-area-covers { font-size: 12px; }
+.check-area-result { font-size: 13px; color: var(--ink-2); }
+.just-before { margin: 0; font-size: 12.5px; color: var(--ink-2); }

@@ -1,0 +1,11 @@
+id: accounts.sudo_broken
+category: accounts
+name: "sudo lost its permission"
+for_each: integrity
+title: "sudo lost its special permission"
+explain: "{item.detail} sudo refuses to run. Reinstalling the package puts the permission back."
+severity:
+  critical: "item.check == 'sudo_setuid'"
+fixes:
+  - action: packages.restore
+learn_more: topics/accounts/admin-rights

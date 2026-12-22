@@ -43,7 +43,7 @@ The code is in `crates/deecure-agent/src/rules/`. Rule files live in `rules/<cat
 | `id` | Yes | `<category>.<name>`. Must match the file path: `storage/root_almost_full.yaml`. |
 | `category` | Yes | Must match the first part of `id`. |
 | `name` | No | A short name for Settings, such as "CPU too hot". Defaults to the title. |
-| `for_each` | No | A list to go through, one finding per entry: `filesystems`, `batteries`, `services`, `sensors`, or `interfaces`. |
+| `for_each` | No | A list to go through, one finding per entry: `filesystems`, `batteries`, `services`, `sensors`, `interfaces`, `drives`, or `integrity`. |
 | `limits` | No | Values the user can change in Settings › Notifications, used in conditions as `limit.<name>`: `- name: minutes`, `label`, `default`, `unit`, `min`, `max`. The default must be inside `min`-`max`, and a condition can only use limits the rule lists. |
 | `title` | Yes | One short line. May use `{fact}` placeholders. |
 | `explain` | Yes | What it means, why it matters, what to do. May use `{fact}` placeholders. |
@@ -95,6 +95,7 @@ Readings older than 10 minutes are ignored, so a rule never acts on stale data.
 | Every metric without a subject, by its name | `memory.used_percent`, `cpu.usage`, `services.failed` | [Collectors](collectors.md#metric-names) |
 | `root.used_percent`, `root.free_percent`, `root.free_gb`, `root.size_gb`, `root.fs_type`, `root.device`, `root.mount_point`, `root.filling`, `root.days_until_full`, `root.percent_per_day`, `root.gb_per_day` | `root.free_gb` = 13.8 | The `/` filesystem |
 | `memory.errors_corrected_24h`, `pcie.errors_corrected_24h` | 3 | How much the counter rose in the last 24 hours (a restart sets it back to 0, which counts as a rise from 0) |
+| `log.desktop_crashes_1h` | 3 | Crash reports of `gnome-shell`, `gdm`, `gdm3`, `gdm-session-worker`, `Xwayland`, `Xorg`, or `mutter` in the last hour (repeats counted). Always present |
 | `log.<kind>_24h`, `log.<kind>_7d` for `disk_io`, `gpu_hang`, `kernel_crash`, `machine_check`, `firmware_crash`, `usb_overcurrent`, `thermal_shutdown`; and `log.oom_kills_24h` | `log.disk_io_24h` = 2 | Hardware events and apps stopped for memory, from the journal history (`history/journal.rs`). Always present: 0 when nothing was logged |
 
 Lists for `for_each`, used as `item.<field>`:
@@ -106,6 +107,7 @@ Lists for `for_each`, used as `item.<field>`:
 | `sensors` | Temperature sensor with its own limit, such as `nvme/Composite` | `name`, `part` (plain words, such as "The NVMe drive (Composite)"), `celsius`, `limit`, `critical` (1000 when the sensor reports none), `hot_minutes`, `cpu` (true for CPU chips, which have their own warning) |
 | `interfaces` | Physical network interface | `name`, `error_percent` (errors over packets in the last 10 minutes) |
 | `services` | `.service` unit | `name`, `description`, `load`, `active`, `sub`, `enabled`, `restarts` |
+| `integrity` | Problem found by the [system-breakage checks](../01-product/system-breakage/README.md) | `check`, `subject`, `detail`, and the extra fields of that check (`fixable`, `newest`, `days_left`, `important`, `base`, `package`, ...). A rule picks its check with `item.check == '<check>'`. The list stays the same until the next check, every 15 minutes or right after a fix |
 
 A list that is not known (no battery, for example) means "unknown", not "empty".
 

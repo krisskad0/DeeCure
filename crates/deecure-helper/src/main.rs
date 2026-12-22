@@ -17,6 +17,7 @@ mod lid;
 mod measure;
 mod power;
 mod reads;
+mod repair;
 mod saved;
 mod stream;
 mod tuning;
@@ -109,6 +110,23 @@ fn output(program: &str, args: &[&str]) -> Option<String> {
     out.status
         .success()
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// Exit status and all output (stdout, then stderr), for checks such as `visudo -c` that say
+/// what is wrong on stderr and fail.
+fn output_all(program: &str, args: &[&str]) -> Option<(bool, String)> {
+    let out = std::process::Command::new(program)
+        .args(args)
+        .env_clear()
+        .env("PATH", PATH)
+        .env("LC_ALL", "C")
+        .stdin(Stdio::null())
+        .output()
+        .ok()?;
+    Some((
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr),
+    ))
 }
 
 /// Like [`output`], for programs that print binary data.
@@ -279,6 +297,25 @@ impl Probe for Live {
     }
     fn has(&self, program: &str) -> bool {
         Path::new(program).exists()
+    }
+    fn package_priority(&self, package: &str) -> Option<String> {
+        output(
+            "/usr/bin/apt-cache",
+            &["show", "--no-all-versions", "--", package],
+        )?
+        .lines()
+        .find_map(|l| l.strip_prefix("Priority: "))
+        .map(|p| p.trim().to_owned())
+    }
+    fn fix_broken_removals(&self) -> Vec<String> {
+        // A dry run: lines such as "Remv libfoo1 [1.0]".
+        output("/usr/bin/apt-get", &["-s", "-f", "install"])
+            .unwrap_or_default()
+            .lines()
+            .filter_map(|l| l.strip_prefix("Remv "))
+            .filter_map(|l| l.split_whitespace().next())
+            .map(|p| p.split(':').next().unwrap_or(p).to_owned())
+            .collect()
     }
     fn autoremove_list(&self) -> Vec<String> {
         // A dry run: lines such as "Remv gnome-shell [46.0-0ubuntu6]".
@@ -491,6 +528,10 @@ impl Helper {
                 return update::set_auto(Path::new("/"), *on, *check, *channel)
                     .map(|(m, undo)| (m, Some(undo)));
             }
+            // System repairs that edit or rename one fixed file (repair.rs).
+            if let Some(done) = repair::apply(&task, Path::new("/"), uid) {
+                return done;
+            }
             // A settings file, then its commands; the file is put back if they fail.
             if let Some(plan) = tuning::plan(&task, Path::new("/")) {
                 let p = plan?;
@@ -537,6 +578,19 @@ impl Helper {
                 undo = Some(Call::SetSnapRetain {
                     keep: tuning::snap_retain_before(set.as_deref(), &list),
                 });
+            }
+            if let Call::SetPackageHold { package, held } = &task {
+                undo = Some(Call::SetPackageHold {
+                    package: package.clone(),
+                    held: !held,
+                });
+            }
+            if let Call::SetDefaultTarget { target } = &task {
+                let before = output("/usr/bin/systemctl", &["get-default"])
+                    .map(|s| s.trim().to_owned())
+                    .filter(|b| b != target)
+                    .filter(|b| ["graphical.target", "multi-user.target"].contains(&b.as_str()));
+                undo = before.map(|target| Call::SetDefaultTarget { target });
             }
             // The file as it was, put back if anything after the edit fails.
             let mut restore: Option<Option<String>> = None;
@@ -826,10 +880,12 @@ fn power_source_changed() -> ExitCode {
 /// Where `--health-reads` writes: readable by everyone, writable by root only.
 const HEALTH_FILE: &str = "/run/deecure/admin-health.json";
 
-/// The admin reads behind two health warnings (deecure-health.timer, daily): each internal
-/// drive's wear and failure signs, and whether SSH lets root sign in with a password. Only
-/// these sums go to `/run/deecure/admin-health.json`, for the agent; no settings, no names
-/// of people.
+/// The admin reads behind some health warnings (deecure-health.timer, daily): each internal
+/// drive's wear and failure signs, whether SSH lets root sign in with a password, and for the
+/// system-breakage checks: `visudo -c` errors, how many admin accounts have a password, a
+/// `netplan get` error, and kernel files the boot menu names that are missing. Only these
+/// messages and sums go to `/run/deecure/admin-health.json`, for the agent; no settings, no
+/// sudo rules, no names of people, no password hashes.
 fn health_reads() -> ExitCode {
     if !rustix::process::geteuid().is_root() {
         eprintln!("deecure-helper: must run as root");
@@ -859,11 +915,46 @@ fn health_reads() -> ExitCode {
                 .any(|x| x["text"] == "root can sign in with a password")
         })
     });
+    // The system-breakage checks (docs/01-product/system-breakage/05-admin-rights.md):
+    // only error messages and sums, never rules, names, or password hashes.
+    let sudoers = output_all("/usr/sbin/visudo", &["-c"])
+        .and_then(|(ok, text)| reads::sudoers_errors(ok, &text))
+        .map(|errors| json!({ "errors": errors }));
+    let read = |p: &str| std::fs::read_to_string(p).unwrap_or_default();
+    let admins = std::fs::read_to_string("/etc/shadow").ok().map(|shadow| {
+        let (with_password, root_locked) =
+            reads::admins(&read("/etc/group"), &read("/etc/passwd"), &shadow);
+        json!({ "with_password": with_password, "root_locked": root_locked })
+    });
+    let netplan_error = Path::new("/usr/sbin/netplan")
+        .exists()
+        .then(|| output_all("/usr/sbin/netplan", &["get"]))
+        .flatten()
+        .filter(|(ok, _)| !ok)
+        .map(|(_, text)| {
+            text.lines()
+                .find(|l| !l.trim().is_empty())
+                .unwrap_or("netplan get failed")
+                .trim()
+                .to_owned()
+        });
+    let grub_missing: Option<Vec<String>> = std::fs::read_to_string("/boot/grub/grub.cfg")
+        .ok()
+        .map(|cfg| {
+            reads::grub_kernels(&cfg)
+                .into_iter()
+                .filter(|k| !Path::new(k).exists())
+                .collect()
+        });
     let text = json!({
         "time": now_ms(),
         "drives": drives,
         "ssh_installed": ssh.as_ref().ok().and_then(|v| v["installed"].as_bool()),
         "ssh_root_password": root_password,
+        "sudoers": sudoers,
+        "admins": admins,
+        "netplan_error": netplan_error,
+        "grub_missing": grub_missing,
     })
     .to_string();
     let message = format!("{} drives read", drives.len());
@@ -1097,6 +1188,57 @@ mod tests {
             Call::SetSuspendMode {
                 mode: "deep".into(),
                 keep: false,
+            },
+            Call::RestorePackages {
+                packages: vec!["python3".into()],
+            },
+            Call::FixBrokenDependencies,
+            Call::RefreshPackageLists,
+            Call::SetPackageHold {
+                package: "htop".into(),
+                held: false,
+            },
+            Call::SetAptSource {
+                file: "x.list".into(),
+                enabled: false,
+            },
+            Call::SetFstabNofail {
+                target: "/mnt/usb".into(),
+            },
+            Call::BuildInitramfs {
+                kernel: "6.8.0-47-generic".into(),
+            },
+            Call::SetDefaultTarget {
+                target: "graphical.target".into(),
+            },
+            Call::UnmaskUnit {
+                unit: "NetworkManager.service".into(),
+            },
+            Call::UpdateGrub,
+            Call::ResetEnvironmentPath,
+            Call::SetAlternativeAuto {
+                name: "editor".into(),
+            },
+            Call::FixHomeOwnership,
+            Call::ResetShell,
+            Call::SetSudoersFile {
+                file: "x".into(),
+                enabled: false,
+            },
+            Call::ResetPermissions {
+                path: "/tmp".into(),
+            },
+            Call::ResetResolvConf,
+            Call::AddHostsName,
+            Call::RestoreBackup {
+                file: "/etc/hosts".into(),
+            },
+            Call::InstallSnap {
+                name: "core22".into(),
+            },
+            Call::InstallFlatpakRuntime {
+                runtime: "org.gnome.Platform/x86_64/46".into(),
+                system: true,
             },
         ];
         for call in calls {

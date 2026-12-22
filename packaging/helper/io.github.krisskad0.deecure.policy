@@ -304,4 +304,193 @@
       <allow_active>auth_admin</allow_active>
     </defaults>
   </action>
+  <action id="io.github.krisskad0.deecure.restore-packages">
+    <description>Put back a core package</description>
+    <message>Authentication is required to put back a core package</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.fix-broken-dependencies">
+    <description>Repair broken package dependencies</description>
+    <message>Authentication is required to repair package dependencies</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.refresh-package-lists">
+    <description>Refresh the package lists</description>
+    <message>Authentication is required to refresh the package lists</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.set-package-hold">
+    <description>Hold or release a package</description>
+    <message>Authentication is required to change a package hold</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.set-apt-source">
+    <description>Turn a software source off or on</description>
+    <message>Authentication is required to change a software source</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.set-fstab-nofail">
+    <description>Let the computer start without a missing disk</description>
+    <message>Authentication is required to change /etc/fstab</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.build-initramfs">
+    <description>Build a kernel's start-up file</description>
+    <message>Authentication is required to build a kernel's start-up file</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.set-default-target">
+    <description>Change what the computer starts into</description>
+    <message>Authentication is required to change the start-up target</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.unmask-unit">
+    <description>Unmask a system part</description>
+    <message>Authentication is required to unmask a system part</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.update-grub">
+    <description>Write the boot menu again</description>
+    <message>Authentication is required to write the boot menu</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.reset-environment-path">
+    <description>Put back the default PATH in /etc/environment</description>
+    <message>Authentication is required to change /etc/environment</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.set-alternative-auto">
+    <description>Repair a broken system link</description>
+    <message>Authentication is required to repair a system link</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.fix-home-ownership">
+    <description>Give your home files back to you</description>
+    <message>Authentication is required to change the owner of files in your home</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.reset-shell">
+    <description>Set your shell back to bash</description>
+    <message>Authentication is required to change your shell</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.set-sudoers-file">
+    <description>Turn a sudoers file off or on</description>
+    <message>Authentication is required to change a sudoers file</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.reset-permissions">
+    <description>Put back a system path's permissions</description>
+    <message>Authentication is required to change system permissions</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.reset-resolv-conf">
+    <description>Put back the DNS set-up</description>
+    <message>Authentication is required to change /etc/resolv.conf</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.add-hosts-name">
+    <description>Add this computer's name to /etc/hosts</description>
+    <message>Authentication is required to change /etc/hosts</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.restore-backup">
+    <description>Put back a file DeeCure changed</description>
+    <message>Authentication is required to put back a file</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.install-snap">
+    <description>Install a base snap</description>
+    <message>Authentication is required to install a snap</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.krisskad0.deecure.install-flatpak-runtime">
+    <description>Install a Flatpak runtime for everyone</description>
+    <message>Authentication is required to install a Flatpak runtime</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
 </policyconfig>

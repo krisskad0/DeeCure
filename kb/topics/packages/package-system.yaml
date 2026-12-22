@@ -1,0 +1,12 @@
+title: "When apt and dpkg are unhappy"
+summary: "Broken dependencies, a bad software source, an expired key, or old package lists stop updates, including security updates. People often find out weeks later."
+steps:
+  - "Broken dependencies: use the fix button, or run sudo apt-get -f install. Read what it plans to remove before you say yes."
+  - "A source for another release: turn it off with the fix button (the file gets .disabled at the end of its name), then add the source for your release from the maker's page."
+  - "A source with errors: open the file named in the warning and fix or remove that line."
+  - "An expired or missing key: download the new key from the maker of that software into the file the source names after signed-by."
+  - "Old package lists: run sudo apt update and read the errors it prints at the end."
+  - "A held package with a security update: run apt-mark showhold, then sudo apt-mark unhold <package> if you do not need the hold."
+  - "pip changed the system Python: remove what pip added with sudo pip uninstall <name> (or delete it from /usr/local/lib/python3.*/dist-packages), and use pipx or a virtual environment from now on."
+  - "A release upgrade that stopped: use the fix button, or run sudo dpkg --configure -a and then sudo apt-get -f install."
+notes: "DeeCure never runs apt update by itself to check: it reads what apt already has. A third-party source (Chrome, VS Code, Docker) is never a problem by itself, only errors, a wrong release, or an expired key are."

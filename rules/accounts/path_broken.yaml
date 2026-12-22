@@ -1,0 +1,9 @@
+id: accounts.path_broken
+category: accounts
+name: "PATH broken"
+for_each: integrity
+title: "Your PATH is broken"
+explain: "{item.detail} Programs are \"not found\" and apps do not open. Look for the line that sets PATH in ~/.profile, ~/.bashrc, ~/.config/environment.d, or /etc/environment."
+severity:
+  critical: "item.check == 'path_broken'"
+learn_more: topics/accounts/sign-in

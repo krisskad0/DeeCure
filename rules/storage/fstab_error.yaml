@@ -1,0 +1,11 @@
+id: storage.fstab_error
+category: storage
+name: "Error in /etc/fstab"
+for_each: integrity
+title: "/etc/fstab has an error"
+explain: "{item.detail} At the next start the computer waits 90 seconds for it, then stops in emergency mode. For a USB or network disk, `nofail` lets the computer start without it."
+severity:
+  critical: "item.check == 'fstab_error'"
+fixes:
+  - action: storage.fstab_nofail
+learn_more: topics/system/start-up

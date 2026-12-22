@@ -1,0 +1,9 @@
+id: packages.local_python
+category: packages
+name: "Python in /usr/local"
+for_each: integrity
+title: "A Python in /usr/local hides the system one"
+explain: "{item.detail} Commands typed in the terminal and scripts that start with `#!/usr/bin/env python3` get this one. System tools use /usr/bin/python3 and still work. Remove the file if you did not put it there on purpose."
+severity:
+  info: "item.check == 'local_python'"
+learn_more: topics/packages/core-packages

@@ -11,7 +11,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 echo "== install"
 apt-get update -qq >/dev/null
-apt-get install -y -qq dbus polkitd "$(realpath "$2")" >/dev/null
+apt-get install -y -qq dbus polkitd sudo "$(realpath "$2")" >/dev/null
 id deecure-test >/dev/null 2>&1 || useradd -m deecure-test
 id stranger >/dev/null 2>&1 || useradd -m stranger
 
@@ -20,7 +20,8 @@ echo "== kernel packages can be installed and removed through the helper"
 unit=/usr/lib/systemd/system/deecure-helper.service
 [ -f "$unit" ] || unit=/lib/systemd/system/deecure-helper.service
 ! grep -Eq '^(ProtectKernelModules|ProtectKernelLogs|ProtectSystem|RestrictSUIDSGID)=' "$unit" || fail "the helper's unit stops apt from installing some packages"
-echo "ok: nothing in the helper's unit blocks writing /lib/modules or installing setuid programs"
+! grep -Eq '^ProtectHome=(yes|read-only|tmpfs)' "$unit" || fail "the helper's unit stops the home repair from giving files back"
+echo "ok: nothing in the helper's unit blocks writing /lib/modules, installing setuid programs, or the home repair"
 
 echo "== start the system bus and polkit"
 mkdir -p /run/dbus
@@ -68,6 +69,58 @@ cp /etc/UPower/UPower.conf /tmp/upower.before
 out="$(call deecure-test '{"op":"set_battery_action","action":"PowerOff","percent":5}')" && echo "(systemctl worked here)"
 cmp -s /etc/UPower/UPower.conf /tmp/upower.before || { grep -q "PowerOff" /etc/UPower/UPower.conf && echo "$out" | grep -q '"undo"' || fail "UPower.conf changed without an undo record"; }
 echo "ok: UPower.conf is either unchanged or changed with an undo record"
+
+echo "== system repairs (docs/01-product/system-breakage)"
+# Files in a home that belong to root go back to the person; a planted link is never followed.
+home=/home/deecure-test
+mkdir -p "$home/.config/dconf" "$home/.cache/sub"
+echo x >"$home/.cache/sub/file"
+ln -sf /etc/shadow "$home/.cache/sub/shadow-link"
+chown -R root:root "$home/.config/dconf" "$home/.cache"
+out="$(call deecure-test '{"op":"fix_home_ownership"}')" || fail "fix_home_ownership: $out"
+[ "$(stat -c %U "$home/.cache/sub/file")" = deecure-test ] || fail "a root-owned file in the home was not given back"
+[ "$(stat -c %U "$home/.config/dconf")" = deecure-test ] || fail "~/.config/dconf was not given back"
+[ "$(stat -c %U:%G /etc/shadow)" = root:shadow ] || fail "a link in the home led the repair to /etc/shadow"
+out="$(call stranger '{"op":"fix_home_ownership"}')" && fail "an unapproved user ran the home repair"
+echo "ok: home files given back, links not followed"
+# nofail goes on one fstab line, and the undo puts the file back.
+cp /etc/fstab /tmp/fstab.before 2>/dev/null || touch /tmp/fstab.before
+printf 'UUID=0000-dead /mnt/usb ext4 defaults 0 2\n' >>/etc/fstab
+cp /etc/fstab /tmp/fstab.with-usb
+out="$(call deecure-test '{"op":"set_fstab_nofail","target":"/mnt/usb"}')" || fail "set_fstab_nofail: $out"
+grep -q "/mnt/usb.*defaults,nofail" /etc/fstab || fail "nofail was not added"
+out="$(call deecure-test '{"op":"set_fstab_nofail","target":"/"}')" && fail "nofail was added to /"
+out="$(call deecure-test '{"op":"restore_backup","file":"/etc/fstab"}')" || fail "restore_backup: $out"
+cmp -s /etc/fstab /tmp/fstab.with-usb || fail "the undo did not put fstab back"
+cp /tmp/fstab.before /etc/fstab
+echo "ok: nofail added to one line and taken back"
+# A source for another release is turned off by name, and back on.
+echo "deb http://archive.ubuntu.com/ubuntu jammy main" >/etc/apt/sources.list.d/deecure-test.list
+out="$(call deecure-test '{"op":"set_apt_source","file":"deecure-test.list","enabled":false}')" || fail "set_apt_source: $out"
+[ -f /etc/apt/sources.list.d/deecure-test.list.disabled ] || fail "the source was not turned off"
+out="$(call deecure-test '{"op":"set_apt_source","file":"../../../etc/passwd","enabled":false}')" && fail "a path was accepted as a source file"
+out="$(call deecure-test '{"op":"set_apt_source","file":"deecure-test.list.disabled","enabled":true}')" || fail "turning the source back on: $out"
+rm -f /etc/apt/sources.list.d/deecure-test.list
+echo "ok: source off and on, paths refused"
+# A broken sudoers.d file: the daily read reports it, the repair turns it off, and it is not
+# turned back on while it is still broken.
+printf 'this is not sudoers\n' >/etc/sudoers.d/deecuretest
+chmod 0440 /etc/sudoers.d/deecuretest
+/usr/libexec/deecure/deecure-helper --health-reads || fail "--health-reads failed"
+grep -q '"sudoers":{"errors":\[".*deecuretest' /run/deecure/admin-health.json || fail "the sudoers error is not in the health file: $(cat /run/deecure/admin-health.json)"
+grep -q '"admins":{' /run/deecure/admin-health.json || fail "the admin count is not in the health file"
+out="$(call deecure-test '{"op":"set_sudoers_file","file":"deecuretest","enabled":false}')" || fail "set_sudoers_file: $out"
+[ -f /etc/sudoers.d/deecuretest.disabled ] || fail "the sudoers file was not turned off"
+out="$(call deecure-test '{"op":"set_sudoers_file","file":"deecuretest.disabled","enabled":true}')" && fail "a broken sudoers file was turned back on"
+rm -f /etc/sudoers.d/deecuretest.disabled
+echo "ok: sudoers error read daily, broken file turned off and kept off"
+# Permissions go back to Ubuntu's; packages outside the core list are refused.
+chmod 0777 /var/tmp
+out="$(call deecure-test '{"op":"reset_permissions","path":"/var/tmp"}')" || fail "reset_permissions: $out"
+[ "$(stat -c %a /var/tmp)" = 1777 ] || fail "/var/tmp is $(stat -c %a /var/tmp)"
+out="$(call deecure-test '{"op":"reset_permissions","path":"/home"}')" && fail "a path outside the list was changed"
+out="$(call deecure-test '{"op":"restore_packages","packages":["vim"]}')" && fail "a package outside the core list was installed"
+echo "ok: /var/tmp back to 1777; other paths and packages refused"
 
 echo "== every call is in the audit log"
 lines=$(wc -l </var/log/deecure/helper.log)

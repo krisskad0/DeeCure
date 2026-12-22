@@ -1,0 +1,11 @@
+id: system.environment_file
+category: system
+name: "Mistake in /etc/environment"
+for_each: integrity
+title: "/etc/environment has a mistake"
+explain: "{item.detail} Every sign-in reads this file, so a broken PATH there breaks every session."
+severity:
+  critical: "item.check == 'environment_file'"
+fixes:
+  - action: system.reset_environment
+learn_more: topics/accounts/sign-in

@@ -1,0 +1,9 @@
+title: "Core packages removed or replaced"
+summary: "Ubuntu's own tools need some packages, such as python3, the desktop, sudo, and NetworkManager. When one is removed or swapped for another build, updates, the desktop, or the network can stop working, often only after the next restart."
+steps:
+  - "Look at the warning: it names the package, and Activity shows the change just before it started."
+  - "Use the fix button to put the package back. It runs: sudo apt-get install --reinstall --no-remove <package>"
+  - "System Python swapped: reinstall python3-minimal (sudo apt-get install --reinstall python3-minimal). Install other Python versions with pyenv, uv, or a container, never over /usr/bin/python3."
+  - "A Python in /usr/local: remove /usr/local/bin/python3 if you did not put it there on purpose, or keep it out of your PATH."
+  - "A core package from a PPA or from no source: run sudo apt install ppa-purge, then sudo ppa-purge ppa:<owner>/<name> to go back to Ubuntu's versions. For a package from no source, run apt-cache policy <package> to see Ubuntu's version, and install that one."
+notes: "DeeCure warns only when a package was installed before and is gone now, so a server or a computer without a desktop never sees the desktop warnings. It never downgrades core packages by itself."

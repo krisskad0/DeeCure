@@ -16,6 +16,8 @@ use crate::store;
 
 pub use deecure_core::fix::ACTIONS;
 
+mod repairs;
+
 #[allow(clippy::too_many_arguments)] // one argument per field, in the order a step reads
 fn step(
     id: &str,
@@ -283,7 +285,10 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
         a if a.starts_with("storage.")
             && !matches!(
                 a,
-                "storage.cap_journal" | "storage.keep_fewer_snaps" | "storage.set_disk_scheduler"
+                "storage.cap_journal"
+                    | "storage.keep_fewer_snaps"
+                    | "storage.set_disk_scheduler"
+                    | "storage.fstab_nofail"
             ) =>
         {
             let info = storage::read(&agent.root).await;
@@ -1681,7 +1686,15 @@ pub async fn plan(agent: &Agent, action: &str, subject: Option<&str>) -> Result<
                 },
             )]
         }
-        other => return Err(format!("no planner for '{other}'")),
+        other => match repairs::plan(agent, other, subject).await {
+            Some(repair) => {
+                let repair = repair?;
+                subtitle = repair.subtitle;
+                rule = repair.rule.and_then(|id| RuleId::new(id).ok());
+                repair.steps
+            }
+            None => return Err(format!("no planner for '{other}'")),
+        },
     };
     Ok(Plan {
         action: id,
@@ -1946,6 +1959,79 @@ mod tests {
             ),
             ("packages.finish_setup", None, Call::FinishPackageSetup),
             (
+                "packages.restore",
+                Some("python3"),
+                Call::RestorePackages {
+                    packages: vec!["python3".into(), "python3-minimal".into()],
+                },
+            ),
+            (
+                "packages.restore",
+                Some("gdm3"),
+                Call::RestorePackages {
+                    packages: vec!["gdm3".into()],
+                },
+            ),
+            ("packages.refresh_lists", None, Call::RefreshPackageLists),
+            (
+                "packages.unhold",
+                Some("linux-firmware"),
+                Call::SetPackageHold {
+                    package: "linux-firmware".into(),
+                    held: false,
+                },
+            ),
+            (
+                "packages.disable_source",
+                Some("/etc/apt/sources.list.d/mongodb-org-6.0.list"),
+                Call::SetAptSource {
+                    file: "mongodb-org-6.0.list".into(),
+                    enabled: false,
+                },
+            ),
+            (
+                "packages.install_snap_base",
+                Some("core22"),
+                Call::InstallSnap {
+                    name: "core22".into(),
+                },
+            ),
+            (
+                "system.set_graphical_target",
+                None,
+                Call::SetDefaultTarget {
+                    target: "graphical.target".into(),
+                },
+            ),
+            ("system.update_grub", None, Call::UpdateGrub),
+            ("system.reset_environment", None, Call::ResetEnvironmentPath),
+            (
+                "services.unmask",
+                Some("NetworkManager.service"),
+                Call::UnmaskUnit {
+                    unit: "NetworkManager.service".into(),
+                },
+            ),
+            ("accounts.fix_home_owner", None, Call::FixHomeOwnership),
+            ("accounts.reset_shell", None, Call::ResetShell),
+            (
+                "accounts.disable_sudoers_file",
+                Some("/etc/sudoers.d/mistake"),
+                Call::SetSudoersFile {
+                    file: "mistake".into(),
+                    enabled: false,
+                },
+            ),
+            (
+                "security.reset_permissions",
+                Some("/tmp"),
+                Call::ResetPermissions {
+                    path: "/tmp".into(),
+                },
+            ),
+            ("network.reset_dns", None, Call::ResetResolvConf),
+            ("network.add_hosts_name", None, Call::AddHostsName),
+            (
                 "system.update_deecure",
                 Some("0.1.0-alpha.4"),
                 Call::InstallUpdate {
@@ -2005,6 +2091,24 @@ mod tests {
             ("power.set_device_power_saving", "pci0000:00/0000:00:14.0"),
             ("power.set_keyboard_backlight", "bright"),
             ("power.set_wifi_power_save", "uuid|sometimes"),
+            ("packages.restore", "vim"),
+            ("packages.restore", "--force"),
+            ("packages.unhold", "-a"),
+            ("packages.disable_source", "/etc/apt/sources.list"),
+            (
+                "packages.disable_source",
+                "/etc/apt/sources.list.d/../../passwd",
+            ),
+            ("packages.install_snap_base", "no-such-snap-here"),
+            ("packages.install_flatpak_runtime", "org.gnome.Platform"),
+            ("storage.fstab_nofail", "/"),
+            ("storage.fstab_nofail", "/home"),
+            ("system.build_initramfs", "../../etc"),
+            ("system.fix_alternative", "../passwd"),
+            ("services.unmask", "cron.service"),
+            ("accounts.disable_sudoers_file", "/etc/sudoers"),
+            ("accounts.disable_sudoers_file", "/etc/sudoers.d/a.b"),
+            ("security.reset_permissions", "/home"),
         ] {
             assert!(
                 plan(&a, action, Some(subject)).await.is_err(),

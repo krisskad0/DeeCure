@@ -1,0 +1,10 @@
+id: system.local_shadow
+category: system
+name: "Program in /usr/local hides a system one"
+for_each: integrity
+title: "{item.subject} hides a system program"
+explain: "{item.detail} The terminal runs this copy, which may be older or broken. Remove it if you did not put it there on purpose."
+severity:
+  warning: "item.check == 'local_shadow' and item.important"
+  info: "item.check == 'local_shadow'"
+learn_more: topics/system/system-files

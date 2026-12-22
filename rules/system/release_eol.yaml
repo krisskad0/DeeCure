@@ -1,0 +1,10 @@
+id: system.release_eol
+category: system
+name: "Release support ending"
+for_each: integrity
+title: "This Ubuntu release gets no more updates soon"
+explain: "{item.detail} Without support there are no security updates, and later the software sources move and updates fail."
+severity:
+  warning: "item.check == 'release_eol' and item.days_left < 0"
+  info: "item.check == 'release_eol'"
+learn_more: topics/system/release-and-kernel

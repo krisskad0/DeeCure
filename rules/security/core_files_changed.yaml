@@ -1,0 +1,11 @@
+id: security.core_files_changed
+category: security
+name: "Core package files changed"
+for_each: integrity
+title: "Files of {item.subject} were changed"
+explain: "{item.detail} A changed or damaged system file. Reinstalling the package puts Ubuntu's files back."
+severity:
+  warning: "item.check == 'core_changed'"
+fixes:
+  - action: packages.restore
+learn_more: topics/system/system-files

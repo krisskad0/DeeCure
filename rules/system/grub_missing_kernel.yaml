@@ -1,0 +1,11 @@
+id: system.grub_missing_kernel
+category: system
+name: "Boot menu names a missing kernel"
+for_each: integrity
+title: "The boot menu points to a missing kernel"
+explain: "{item.detail} That menu entry fails when chosen. Writing the boot menu again fixes it."
+severity:
+  warning: "item.check == 'grub_missing'"
+fixes:
+  - action: system.update_grub
+learn_more: topics/system/start-up

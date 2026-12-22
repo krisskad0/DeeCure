@@ -1,0 +1,11 @@
+id: packages.upgrade_stopped
+category: packages
+name: "Release upgrade stopped"
+for_each: integrity
+title: "A release upgrade stopped half way"
+explain: "{item.detail} Old and new packages are mixed, so things fail at random. Finishing it runs the remaining package steps."
+severity:
+  critical: "item.check == 'upgrade_stopped'"
+fixes:
+  - action: packages.finish_upgrade
+learn_more: topics/packages/package-system

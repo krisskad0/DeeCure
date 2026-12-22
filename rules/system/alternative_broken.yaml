@@ -1,0 +1,11 @@
+id: system.alternative_broken
+category: system
+name: "Broken system link"
+for_each: integrity
+title: "The system link {item.subject} is broken"
+explain: "{item.detail} Commands that use it fail. Pointing it to the best installed choice fixes it."
+severity:
+  warning: "item.check == 'alternative_broken'"
+fixes:
+  - action: system.fix_alternative
+learn_more: topics/system/system-files

@@ -1,0 +1,9 @@
+id: packages.core_foreign
+category: packages
+name: "Core package from outside Ubuntu"
+for_each: integrity
+title: "{item.subject} comes from outside Ubuntu"
+explain: "{item.detail} Programs built by Ubuntu may crash or refuse to start, and a later update may not be able to replace it. DeeCure does not downgrade core packages by itself: the help page shows the safe steps."
+severity:
+  warning: "item.check == 'core_foreign'"
+learn_more: topics/packages/core-packages

@@ -1,0 +1,9 @@
+id: network.netplan_error
+category: network
+name: "netplan error"
+for_each: integrity
+title: "A netplan file has an error"
+explain: "{item.detail} The network set-up is not applied after a restart. Fix the file and line shown."
+severity:
+  warning: "item.check == 'netplan'"
+learn_more: topics/network/network-setup

@@ -1,0 +1,11 @@
+id: packages.flatpak_runtime_missing
+category: packages
+name: "Flatpak runtime missing"
+for_each: integrity
+title: "A Flatpak app is missing its runtime"
+explain: "{item.detail} That app will not open until the runtime is installed."
+severity:
+  warning: "item.check == 'flatpak_runtime'"
+fixes:
+  - action: packages.install_flatpak_runtime
+learn_more: topics/packages/snaps-and-flatpaks

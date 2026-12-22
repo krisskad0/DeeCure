@@ -1,0 +1,9 @@
+id: accounts.login_file_error
+category: accounts
+name: "Sign-in file error"
+for_each: integrity
+title: "{item.subject} has a syntax error"
+explain: "{item.detail} The terminal shows errors, and a broken ~/.profile can stop a desktop sign-in. Fix the line shown."
+severity:
+  warning: "item.check == 'login_file'"
+learn_more: topics/accounts/sign-in

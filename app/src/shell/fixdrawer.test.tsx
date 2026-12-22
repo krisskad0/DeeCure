@@ -84,6 +84,10 @@ describe("fix drawer", () => {
     }
     expect(callIsAdmin({ op: "remove_unused_flatpaks", system: false })).toBe(false);
     expect(callIsAdmin({ op: "remove_unused_flatpaks", system: true })).toBe(true);
+    expect(callIsAdmin({ op: "install_flatpak_runtime", system: false })).toBe(false);
+    expect(callIsAdmin({ op: "install_flatpak_runtime", system: true })).toBe(true);
+    expect(callIsAdmin({ op: "restore_packages" })).toBe(true);
+    expect(callIsAdmin({ op: "fix_home_ownership" })).toBe(true);
     expect(callIsAdmin({ op: "clean_apt_cache" })).toBe(true);
     expect(callIsAdmin({ op: "set_docker" })).toBe(true);
     expect(callIsAdmin({ op: "set_charge_limits" })).toBe(true);

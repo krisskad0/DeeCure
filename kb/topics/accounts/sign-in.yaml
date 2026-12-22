@@ -1,0 +1,12 @@
+title: "Sign-in loops and a broken session"
+summary: "The password is accepted, the screen goes black, and the sign-in screen comes back. The common causes are files in your home that belong to root, a broken PATH, a missing shell, or a mistake in a sign-in file."
+steps:
+  - "Files in your home that belong to root: use the fix button. It gives only those paths back to you, never the whole home. By hand: sudo chown -R $USER: ~/.config ~/.cache ~/.local and sudo chown $USER: ~/.Xauthority."
+  - "A missing shell: use the fix button, or run sudo usermod -s /bin/bash $USER."
+  - "A mistake in /etc/environment: use the fix button. It puts back Ubuntu's PATH line and keeps a copy of the old file for the undo."
+  - "A broken PATH: look for the line that sets PATH in ~/.profile, ~/.bashrc, and ~/.config/environment.d. Write it as PATH=\"$HOME/bin:$PATH\", never without $PATH."
+  - "A syntax error in a sign-in file: open the file named in the warning and fix the line shown. To test, run bash -n ~/.bashrc."
+  - "If you cannot sign in at all, press Ctrl+Alt+F3, sign in there, and run the commands above."
+  - "The desktop keeps crashing: open Activity and look for the last extension or driver change. Turn extensions off with gnome-extensions disable <name>."
+  - "The sign-in screen stopped: restart the computer. If it stays, run journalctl -b -u gdm in a text console to see why."
+notes: "The home check looks only at a fixed list of paths (such as ~/.config, ~/.cache, ~/.local, ~/.Xauthority), never the whole home, so it is fast and private."

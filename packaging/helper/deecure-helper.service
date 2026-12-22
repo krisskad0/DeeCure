@@ -11,8 +11,11 @@ ExecStart=/usr/libexec/deecure/deecure-helper
 # /lib/modules read-only, so installing a kernel update or removing an old kernel fails
 # half way. No ProtectKernelLogs: package scripts read the kernel log. No RestrictSUIDSGID:
 # it stops dpkg from installing programs such as sudo and passwd, so their updates would fail.
+# /home stays writable for one repair: giving files in a person's home that belong to root back
+# to them (fix_home_ownership, the sign-in loop after a desktop app ran with sudo). So there
+# is no ProtectHome=read-only; /root and /run/user stay read-only here instead.
 PrivateTmp=yes
-ProtectHome=read-only
+ReadOnlyPaths=-/root -/run/user
 ProtectClock=yes
 ProtectHostname=yes
 RestrictRealtime=yes

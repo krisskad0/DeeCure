@@ -1,0 +1,11 @@
+id: network.hosts_name
+category: network
+name: "Computer name missing from /etc/hosts"
+for_each: integrity
+title: "/etc/hosts lacks this computer's name"
+explain: "{item.detail} sudo waits and says \"unable to resolve host\", and some apps fail."
+severity:
+  warning: "item.check == 'hosts_name'"
+fixes:
+  - action: network.add_hosts_name
+learn_more: topics/network/network-setup

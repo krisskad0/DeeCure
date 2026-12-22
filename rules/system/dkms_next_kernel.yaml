@@ -1,0 +1,11 @@
+id: system.dkms_next_kernel
+category: system
+name: "Driver not built for the next kernel"
+for_each: integrity
+title: "The {item.subject} driver is not built for the next kernel"
+explain: "{item.detail} After the restart there may be no graphics or no Wi-Fi. Rebuild it before you restart."
+severity:
+  critical: "item.check == 'dkms_next'"
+fixes:
+  - action: system.rebuild_dkms
+learn_more: topics/system/start-up

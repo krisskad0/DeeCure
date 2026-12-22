@@ -1,0 +1,11 @@
+id: packages.snapd_off
+category: packages
+name: "Snap apps cannot start"
+for_each: integrity
+title: "Snap apps cannot start"
+explain: "{item.detail} Firefox and every other snap app will not open until snapd runs again."
+severity:
+  critical: "item.check == 'snapd_off'"
+fixes:
+  - action: packages.start_snapd
+learn_more: topics/packages/snaps-and-flatpaks

@@ -1,0 +1,12 @@
+id: system.initrd_missing
+category: system
+name: "Kernel start-up file missing"
+for_each: integrity
+title: "Kernel {item.subject} has no start-up file"
+explain: "{item.detail} That kernel cannot start (\"unable to mount root fs\"). Building the file fixes it."
+severity:
+  critical: "item.check == 'initrd_missing' and item.newest"
+  warning: "item.check == 'initrd_missing'"
+fixes:
+  - action: system.build_initramfs
+learn_more: topics/system/start-up

@@ -1,0 +1,11 @@
+id: network.dns_broken
+category: network
+name: "DNS set-up broken"
+for_each: integrity
+title: "The DNS set-up is broken"
+explain: "{item.detail} Names do not resolve: \"Temporary failure in name resolution\"."
+severity:
+  critical: "item.check == 'dns_broken'"
+fixes:
+  - action: network.reset_dns
+learn_more: topics/network/network-setup

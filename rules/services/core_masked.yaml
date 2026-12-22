@@ -1,0 +1,11 @@
+id: services.core_masked
+category: services
+name: "System part masked"
+for_each: integrity
+title: "{item.subject} is masked"
+explain: "{item.detail} A masked unit can never start, not even by hand."
+severity:
+  critical: "item.check == 'masked'"
+fixes:
+  - action: services.unmask
+learn_more: topics/system/start-up

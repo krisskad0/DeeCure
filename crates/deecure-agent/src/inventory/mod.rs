@@ -24,7 +24,7 @@ mod history;
 mod hw_errors;
 mod jobs;
 pub(crate) mod kernel;
-mod kernel_detail;
+pub(crate) mod kernel_detail;
 mod logind;
 pub(crate) mod logs;
 mod memory_detail;

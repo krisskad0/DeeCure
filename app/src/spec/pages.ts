@@ -14,7 +14,7 @@ export interface PageSpec {
 
 /** All pages, in sidebar order. */
 export const PAGES: readonly PageSpec[] = [
-  {"id": "overview", "label": "Overview", "group": "", "icon": "grid", "spec": "docs/03-ui-design/05-pages/01-overview.md", "tabs": [{"id": "summary", "label": "Summary"}, {"id": "issues", "label": "Issues"}, {"id": "score", "label": "Health Score"}]},
+  {"id": "overview", "label": "Overview", "group": "", "icon": "grid", "spec": "docs/03-ui-design/05-pages/01-overview.md", "tabs": [{"id": "summary", "label": "Summary"}, {"id": "issues", "label": "Issues"}, {"id": "check", "label": "System Check"}, {"id": "score", "label": "Health Score"}]},
   {"id": "performance", "label": "Performance", "group": "Monitor", "icon": "perf", "spec": "docs/03-ui-design/05-pages/02-performance.md", "tabs": [{"id": "cpu", "label": "CPU"}, {"id": "memory", "label": "Memory"}, {"id": "disk", "label": "Disk I/O"}, {"id": "network", "label": "Network"}, {"id": "gpu", "label": "GPU"}, {"id": "pressure", "label": "Pressure (PSI)"}]},
   {"id": "logs", "label": "Logs", "group": "Monitor", "icon": "logs", "spec": "docs/03-ui-design/05-pages/03-logs.md", "tabs": [{"id": "journal", "label": "Journal"}, {"id": "errors", "label": "Errors and crashes"}]},
   {"id": "activity", "label": "Activity", "group": "Monitor", "icon": "hist", "spec": "docs/03-ui-design/05-pages/04-activity.md", "tabs": [{"id": "timeline", "label": "Timeline"}, {"id": "config", "label": "Config Changes"}]},

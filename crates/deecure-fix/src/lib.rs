@@ -228,6 +228,20 @@ pub async fn run_call_live(
         )
         .await
         .map(|m| (m, None)),
+        Call::InstallFlatpakRuntime {
+            runtime,
+            system: false,
+        } => {
+            if !deecure_core::fix::is_flatpak_ref(runtime) {
+                return Err("not a Flatpak runtime".into());
+            }
+            program(
+                "flatpak",
+                &["install", "--user", "-y", "--noninteractive", "--", runtime],
+            )
+            .await
+            .map(|m| (m, None))
+        }
         Call::UpdateFirmware { device } => {
             if !is_fwupd_id(device) {
                 return Err("not a fwupd device ID".into());

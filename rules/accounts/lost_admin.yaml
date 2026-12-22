@@ -1,0 +1,9 @@
+id: accounts.lost_admin
+category: accounts
+name: "No longer an admin"
+for_each: integrity
+title: "You are no longer an admin"
+explain: "{item.detail} You cannot do admin tasks you did before. Another admin can add you back with `sudo usermod -aG sudo {item.subject}`."
+severity:
+  warning: "item.check == 'lost_admin'"
+learn_more: topics/accounts/admin-rights

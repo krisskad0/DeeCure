@@ -243,6 +243,97 @@ pub const ACTIONS: &[(&str, &str, Option<&str>)] = &[
     ("containers.clean_up", "Clean up Docker", None),
     ("containers.start_docker", "Start Docker", Some("now|boot")),
     ("containers.stop_docker", "Stop Docker", Some("now|boot")),
+    (
+        "packages.restore",
+        "Put back a core package",
+        Some("package"),
+    ),
+    (
+        "packages.fix_dependencies",
+        "Repair broken package dependencies",
+        None,
+    ),
+    ("packages.refresh_lists", "Refresh the package lists", None),
+    (
+        "packages.unhold",
+        "Let a held package update",
+        Some("package"),
+    ),
+    (
+        "packages.disable_source",
+        "Turn off a software source",
+        Some("file"),
+    ),
+    (
+        "packages.finish_upgrade",
+        "Finish a release upgrade that stopped",
+        None,
+    ),
+    ("packages.start_snapd", "Start snapd again", None),
+    (
+        "packages.install_snap_base",
+        "Install a missing base snap",
+        Some("base"),
+    ),
+    (
+        "packages.install_flatpak_runtime",
+        "Install a missing Flatpak runtime",
+        Some("runtime"),
+    ),
+    (
+        "storage.fstab_nofail",
+        "Let the computer start without a missing disk",
+        Some("mount point"),
+    ),
+    (
+        "system.build_initramfs",
+        "Build a kernel's start-up file",
+        Some("kernel"),
+    ),
+    (
+        "system.set_graphical_target",
+        "Start with the desktop again",
+        None,
+    ),
+    ("system.update_grub", "Write the boot menu again", None),
+    (
+        "system.reset_environment",
+        "Put back the default PATH in /etc/environment",
+        None,
+    ),
+    (
+        "system.fix_alternative",
+        "Repair a broken system link",
+        Some("name"),
+    ),
+    ("services.unmask", "Unmask a system part", Some("unit")),
+    (
+        "accounts.fix_home_owner",
+        "Give your home files back to you",
+        None,
+    ),
+    ("accounts.reset_shell", "Set your shell back to bash", None),
+    (
+        "accounts.disable_sudoers_file",
+        "Turn off a broken sudoers file",
+        Some("file"),
+    ),
+    (
+        "security.reset_permissions",
+        "Put back a system path's permissions",
+        Some("path"),
+    ),
+    (
+        "network.start_network_manager",
+        "Turn NetworkManager back on",
+        None,
+    ),
+    ("network.reset_dns", "Put back the DNS set-up", None),
+    (
+        "network.add_hosts_name",
+        "Add this computer's name to /etc/hosts",
+        None,
+    ),
 ];
 
 /// A full Docker container or network ID: 64 lowercase hex characters, so never an option
@@ -251,6 +342,41 @@ pub fn is_docker_id(s: &str) -> bool {
     s.len() == 64
         && s.chars()
             .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
+}
+
+/// A Debian package name: lowercase letters, digits, `+ - .`, at least two characters, starting
+/// with a letter or digit (so never an option).
+pub fn is_package_name(s: &str) -> bool {
+    s.len() >= 2
+        && s.len() <= 100
+        && s.chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        && s.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "+-.".contains(c))
+}
+
+/// A plain file name for a file in a fixed folder: letters, digits, `_ . -`, not starting with
+/// a dot or a dash, so never a path, an option, or a hidden file.
+pub fn is_plain_file_name(s: &str) -> bool {
+    (1..=200).contains(&s.len())
+        && !s.starts_with(['.', '-'])
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
+}
+
+/// A Flatpak runtime ref such as `org.gnome.Platform/x86_64/46`: three parts, each letters,
+/// digits, `_ . -`, never starting with a dash.
+pub fn is_flatpak_ref(s: &str) -> bool {
+    let parts: Vec<&str> = s.split('/').collect();
+    parts.len() == 3
+        && parts.iter().all(|p| {
+            !p.is_empty()
+                && p.len() <= 100
+                && !p.starts_with('-')
+                && p.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
+        })
 }
 
 /// A Docker image ID: `sha256:` and 64 lowercase hex characters.
@@ -642,7 +768,196 @@ pub enum Call {
         /// Battery percent at which it happens (1-20).
         percent: u32,
     },
+
+    // System repairs (docs/01-product/system-breakage/README.md). Each one puts back
+    // Ubuntu's own default and nothing else.
+    /// `apt-get install --reinstall --no-remove` for core packages that were removed or
+    /// damaged: a fixed list ([`RESTORABLE_PACKAGES`]) or a package with `Priority: required`.
+    RestorePackages {
+        /// Package names.
+        packages: Vec<String>,
+    },
+    /// `apt-get -f install`: repair broken dependencies. Refused when apt would remove a
+    /// package the system needs.
+    FixBrokenDependencies,
+    /// `apt-get update`: refresh the package lists.
+    RefreshPackageLists,
+    /// `apt-mark hold` or `apt-mark unhold` for one installed package.
+    SetPackageHold {
+        /// The package.
+        package: String,
+        /// Held after this step.
+        held: bool,
+    },
+    /// Turn a software source file in `/etc/apt/sources.list.d` off (it gets `.disabled` at the
+    /// end of its name, so apt skips it) or back on.
+    SetAptSource {
+        /// The file name as it is now, such as `mongodb-org-6.0.list`.
+        file: String,
+        /// On after this step.
+        enabled: bool,
+    },
+    /// Add `nofail` to the options of one `/etc/fstab` line, so a missing disk does not stop
+    /// the start. A copy of the file is kept for the undo ([`Call::RestoreBackup`]).
+    SetFstabNofail {
+        /// The mount point of that line, such as `/mnt/data`.
+        target: String,
+    },
+    /// `update-initramfs -c -k <kernel>`: build the missing start-up file of a kernel.
+    BuildInitramfs {
+        /// Such as `6.8.0-47-generic`.
+        kernel: String,
+    },
+    /// `systemctl set-default <target>`.
+    SetDefaultTarget {
+        /// `graphical.target` or `multi-user.target`.
+        target: String,
+    },
+    /// `systemctl unmask <unit>` for one of the system parts in [`UNMASKABLE_UNITS`].
+    UnmaskUnit {
+        /// The unit.
+        unit: String,
+    },
+    /// `update-grub`: write the boot menu again from the kernels in `/boot`.
+    UpdateGrub,
+    /// Put Ubuntu's default `PATH` line back in `/etc/environment` and drop `export` words.
+    /// A copy of the file is kept for the undo ([`Call::RestoreBackup`]).
+    ResetEnvironmentPath,
+    /// `update-alternatives --auto <name>`: point a broken system link to the best choice.
+    SetAlternativeAuto {
+        /// The link name in `/etc/alternatives`, such as `editor`.
+        name: String,
+    },
+    /// Give the paths in [`HOME_PATHS`] of the caller's home, and what root owns inside them,
+    /// back to the caller. Never other paths, and never a link's target.
+    FixHomeOwnership,
+    /// Set the caller's shell back to `/bin/bash` (`usermod -s`).
+    ResetShell,
+    /// Turn a file in `/etc/sudoers.d` off (it gets `.disabled` at the end of its name: sudo
+    /// skips names with a dot) or back on.
+    SetSudoersFile {
+        /// The file name as it is now.
+        file: String,
+        /// On after this step.
+        enabled: bool,
+    },
+    /// Set one path in [`SYSTEM_MODES`] back to Ubuntu's mode and owner. Never recursive.
+    ResetPermissions {
+        /// The path, such as `/tmp`.
+        path: String,
+    },
+    /// Point `/etc/resolv.conf` back to systemd-resolved's stub file. A copy is kept for the
+    /// undo ([`Call::RestoreBackup`]).
+    ResetResolvConf,
+    /// Add `127.0.1.1 <host name>` (and the `localhost` line when it is missing) to
+    /// `/etc/hosts`. A copy is kept for the undo ([`Call::RestoreBackup`]).
+    AddHostsName,
+    /// Put back the copy of a file that one of the repairs above kept.
+    RestoreBackup {
+        /// One of [`BACKUP_FILES`].
+        file: String,
+    },
+    /// `snap install <name>` for a base snap ([`BASE_SNAPS`]) an app needs.
+    InstallSnap {
+        /// Such as `core22`.
+        name: String,
+    },
+    /// `flatpak install` for a runtime an installed app needs.
+    InstallFlatpakRuntime {
+        /// Such as `org.gnome.Platform/x86_64/46`.
+        runtime: String,
+        /// The system installation (admin), or the user's own (no password).
+        system: bool,
+    },
 }
+
+/// Core packages [`Call::RestorePackages`] may put back, besides packages with
+/// `Priority: required`.
+pub const RESTORABLE_PACKAGES: &[&str] = &[
+    "python3",
+    "python3-minimal",
+    "ubuntu-desktop",
+    "ubuntu-desktop-minimal",
+    "gdm3",
+    "gnome-shell",
+    "gnome-session-bin",
+    "ubuntu-session",
+    "network-manager",
+    "polkitd",
+    "policykit-1",
+    "dbus",
+    "dbus-daemon",
+    "sudo",
+    "sudo-rs",
+    "systemd",
+    "systemd-resolved",
+    "snapd",
+    "libc6",
+    "bash",
+    "dash",
+];
+
+/// System parts [`Call::UnmaskUnit`] may unmask.
+pub const UNMASKABLE_UNITS: &[&str] = &[
+    "systemd-logind.service",
+    "dbus.service",
+    "NetworkManager.service",
+    "systemd-resolved.service",
+    "display-manager.service",
+    "gdm.service",
+    "gdm3.service",
+    "snapd.service",
+    "snapd.socket",
+];
+
+/// The paths in the home folder [`Call::FixHomeOwnership`] may give back, relative to it.
+/// `""` is the home folder itself.
+pub const HOME_PATHS: &[&str] = &[
+    "",
+    ".Xauthority",
+    ".ICEauthority",
+    ".config",
+    ".cache",
+    ".local",
+    ".local/share",
+    ".local/share/keyrings",
+    ".local/state",
+    ".config/dconf",
+    ".config/dconf/user",
+    ".config/pulse",
+    ".cache/dconf",
+    ".dbus",
+];
+
+/// Ubuntu's mode, owner, and group for the paths [`Call::ResetPermissions`] may set.
+pub const SYSTEM_MODES: &[(&str, u32, &str, &str)] = &[
+    ("/tmp", 0o1777, "root", "root"),
+    ("/var/tmp", 0o1777, "root", "root"),
+    ("/", 0o755, "root", "root"),
+    ("/usr", 0o755, "root", "root"),
+    ("/etc", 0o755, "root", "root"),
+    ("/var", 0o755, "root", "root"),
+    ("/etc/passwd", 0o644, "root", "root"),
+    ("/etc/group", 0o644, "root", "root"),
+    ("/etc/shadow", 0o640, "root", "shadow"),
+    ("/etc/sudoers", 0o440, "root", "root"),
+];
+
+/// Files whose copy [`Call::RestoreBackup`] may put back.
+pub const BACKUP_FILES: &[&str] = &[
+    "/etc/fstab",
+    "/etc/environment",
+    "/etc/resolv.conf",
+    "/etc/hosts",
+];
+
+/// Base snaps [`Call::InstallSnap`] may install.
+pub const BASE_SNAPS: &[&str] = &[
+    "core", "core18", "core20", "core22", "core24", "core26", "bare",
+];
+
+/// Ubuntu's default `PATH` line in `/etc/environment`.
+pub const DEFAULT_PATH: &str = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin";
 
 impl Call {
     /// True when the step needs the root helper.
@@ -671,6 +986,7 @@ impl Call {
                 | Call::SetRadio { .. }
                 | Call::SetWifiPowerSave { .. }
                 | Call::RemoveUnusedFlatpaks { system: false }
+                | Call::InstallFlatpakRuntime { system: false, .. }
                 | Call::UpdateFirmware { .. }
         )
     }

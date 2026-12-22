@@ -1,0 +1,9 @@
+id: system.no_spare_kernel
+category: system
+name: "No spare kernel"
+for_each: integrity
+title: "Only one kernel is installed"
+explain: "{item.detail} If it fails after an update, there is no other kernel to start instead. Ubuntu keeps a second one after the next kernel update."
+severity:
+  info: "item.check == 'one_kernel'"
+learn_more: topics/system/release-and-kernel

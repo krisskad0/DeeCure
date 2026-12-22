@@ -75,6 +75,8 @@ Open **Activity › Timeline**. It lists everything that changed in the last 7 d
 
 If a new kernel arrived, DeeCure shows how to start once with the previous one, to check whether the new kernel is the cause.
 
+Open **Overview › System Check** to see the parts of Ubuntu that most often break after a change: core packages such as Python and the desktop, the package system, start-up, sign-in, admin rights, system files, the network set-up, the release and kernel, and Snap and Flatpak. Each area shows a green OK or what is broken. Each problem lists the package or config file change recorded just before it started, and most have a **Fix** that puts Ubuntu's default back.
+
 ## 5. "Why is my PC slow?"
 
 Open **Diagnostics › Performance** and click **Run check**. In about 10 seconds DeeCure names the main cause (CPU, memory, disk, or heat) and the app behind it.

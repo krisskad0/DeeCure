@@ -38,9 +38,9 @@ pub struct Health {
 }
 
 /// The helper's daily admin reads (deecure-health.timer). Only root can write `/run/deecure`.
-const ADMIN_HEALTH: &str = "/run/deecure/admin-health.json";
+pub(crate) const ADMIN_HEALTH: &str = "/run/deecure/admin-health.json";
 /// The daily file still counts for 3 days, so a missed day does not hide a worn drive.
-const ADMIN_HEALTH_MAX_AGE_MS: i64 = 3 * 24 * 3_600_000;
+pub(crate) const ADMIN_HEALTH_MAX_AGE_MS: i64 = 3 * 24 * 3_600_000;
 /// Drive readings from the file, each as `drive.<field>` for the drive.
 const DRIVE_FIELDS: &[&str] = &[
     "life_used",

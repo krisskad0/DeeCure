@@ -4,6 +4,8 @@
 
 **Status: approved by the owner on 2026-10-24, and built.** Two changes were made while building, for accuracy: "battery drained too deep" became "battery ran empty", and "names do not resolve" became "internet not reachable" (both below).
 
+Software that was removed, replaced, or set up wrong (the system Python, `/etc/fstab`, `sudoers`, software sources, and more) has its own catalog: [What can break the system](system-breakage/README.md).
+
 DeeCure's main job is to keep the computer healthy and free of errors, and to warn early about anything that can harm it. This page lists every warning, when it fires, and why.
 
 ## Rules for every warning

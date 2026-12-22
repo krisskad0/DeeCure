@@ -1,0 +1,9 @@
+id: security.ld_preload
+category: security
+name: "ld.so.preload in use"
+for_each: integrity
+title: "/etc/ld.so.preload is in use"
+explain: "{item.detail} It belongs to: {item.package}. One bad entry breaks every command, and malware also uses this file. Remove the line if you do not know it."
+severity:
+  warning: "item.check == 'ld_preload'"
+learn_more: topics/system/system-files

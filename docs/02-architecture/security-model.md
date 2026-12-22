@@ -33,6 +33,8 @@ Use this list when reviewing any change to `deecure-helper`.
 - [ ] Errors return a clear message. They never leak file contents the caller could not read.
 - [ ] It cannot break the system or the session: apt changes keep changed settings files and use `--no-remove` where packages are installed or upgraded; a removal is checked against `PROTECTED_PACKAGES`; no unit in `ESSENTIAL_UNITS` is turned off and none in `NEVER_RESTART` is restarted; nothing is applied at every start without the "start that froze" guard ([helper](helper.md)).
 - [ ] The helper's systemd unit still lets apt write everywhere a package installs to (no `ProtectSystem`, `ProtectKernelModules`, `ProtectKernelLogs`, or `RestrictSUIDSGID`; `make helper-test` checks this).
+- [ ] `/home` is writable for the helper only for `fix_home_ownership` (no `ProtectHome`; `/root` and `/run/user` stay read-only). That repair only changes the owner of files that root owns inside the caller's own home: it walks with `O_NOFOLLOW`, stays on one disk, skips hard-linked files, and stops after 200,000 entries.
+- [ ] System repairs that edit a file in `/etc` (`set_fstab_nofail`, `reset_environment_path`, `reset_resolv_conf`, `add_hosts_name`) first keep a copy in `/var/lib/deecure/backup` (mode 0600), and `restore_backup` puts it back.
 - [ ] The action has apply → verify → undo tests in a VM.
 - [ ] Two reviewers approved the pull request.
 

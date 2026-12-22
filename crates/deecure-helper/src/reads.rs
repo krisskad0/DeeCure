@@ -636,9 +636,118 @@ pub fn sshd_weak(s: &BTreeMap<String, String>) -> Vec<(&'static str, String)> {
     out
 }
 
+/// The first error lines of `visudo -c`, or `None` when every sudoers file reads fine.
+/// Only the messages: never the rules themselves.
+pub fn sudoers_errors(ok: bool, text: &str) -> Option<Vec<String>> {
+    if ok {
+        return None;
+    }
+    let lines: Vec<String> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.ends_with(": parsed OK"))
+        .take(5)
+        .map(str::to_owned)
+        .collect();
+    Some(if lines.is_empty() {
+        vec!["visudo -c failed".into()]
+    } else {
+        lines
+    })
+}
+
+/// `(accounts in the sudo or admin group that have a password, root is locked)`, from
+/// `/etc/group`, `/etc/passwd`, and `/etc/shadow`. Only the two sums leave the helper.
+pub fn admins(group: &str, passwd: &str, shadow: &str) -> (usize, bool) {
+    let mut members: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    let mut gids = Vec::new();
+    for line in group.lines() {
+        let f: Vec<&str> = line.split(':').collect();
+        if f.len() >= 4 && (f[0] == "sudo" || f[0] == "admin") {
+            gids.push(f[2].to_owned());
+            members.extend(f[3].split(',').filter(|m| !m.is_empty()).map(str::to_owned));
+        }
+    }
+    for line in passwd.lines() {
+        let f: Vec<&str> = line.split(':').collect();
+        if f.len() >= 4 && gids.iter().any(|g| g == f[3]) {
+            members.insert(f[0].to_owned());
+        }
+    }
+    let mut with_password = 0;
+    let mut root_locked = true;
+    for line in shadow.lines() {
+        let f: Vec<&str> = line.split(':').collect();
+        let (Some(name), Some(hash)) = (f.first(), f.get(1)) else {
+            continue;
+        };
+        let usable = !hash.is_empty() && !hash.starts_with(['!', '*']);
+        if *name == "root" {
+            root_locked = !usable;
+        }
+        if usable && members.contains(*name) {
+            with_password += 1;
+        }
+    }
+    (with_password, root_locked)
+}
+
+/// Kernel files `grub.cfg` names (`linux /boot/vmlinuz-...`), as paths from the root of the
+/// filesystem: a separate `/boot` disk names them without `/boot`.
+pub fn grub_kernels(cfg: &str) -> Vec<String> {
+    let mut out: Vec<String> = cfg
+        .lines()
+        .filter_map(|l| {
+            let mut f = l.split_whitespace();
+            (f.next()? == "linux").then(|| f.next()).flatten()
+        })
+        .filter(|p| p.starts_with('/') && !p.contains('$'))
+        .map(|p| {
+            if p.starts_with("/boot/") {
+                p.to_owned()
+            } else {
+                format!("/boot{p}")
+            }
+        })
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn admin_reads_for_the_breakage_checks() {
+        assert_eq!(sudoers_errors(true, "/etc/sudoers: parsed OK\n"), None);
+        assert_eq!(
+            sudoers_errors(
+                false,
+                "/etc/sudoers: parsed OK\n/etc/sudoers.d/bad:1:5: syntax error\n"
+            ),
+            Some(vec!["/etc/sudoers.d/bad:1:5: syntax error".to_owned()])
+        );
+        assert_eq!(
+            admins(
+                "sudo:x:27:kk,old\nadmin:x:120:\n",
+                "root:x:0:0::/root:/bin/bash\nkk:x:1000:1000::/home/kk:/bin/bash\n",
+                "root:!:1::::::\nkk:$y$abc:1::::::\nold:!$y$x:1::::::\n"
+            ),
+            (1, true)
+        );
+        assert_eq!(admins("sudo:x:27:\n", "", "root:*:1::::::\n"), (0, true));
+        assert_eq!(
+            grub_kernels(
+                "menuentry 'Ubuntu' {\n\tlinux\t/boot/vmlinuz-6.8.0-47-generic root=UUID=x ro\n\tlinux /vmlinuz-6.8.0-45-generic ro\n\tlinux $kernel\n"
+            ),
+            [
+                "/boot/vmlinuz-6.8.0-45-generic",
+                "/boot/vmlinuz-6.8.0-47-generic"
+            ]
+        );
+    }
 
     #[test]
     fn reports_password_status_without_hashes() {

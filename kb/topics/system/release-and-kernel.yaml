@@ -1,0 +1,7 @@
+title: "Release support and kernels"
+summary: "A release past its support gets no security updates. A running kernel whose files were removed cannot load new drivers. With only one kernel there is nothing to start if it fails."
+steps:
+  - "Release support ending: back up your files, then open Software Updater, or run sudo do-release-upgrade, to move to the release the warning names."
+  - "The running kernel's files were removed: restart now, so the newest installed kernel starts."
+  - "Only one kernel: nothing to do now. Ubuntu keeps the previous kernel after the next kernel update."
+notes: "The support dates come from /usr/share/distro-info/ubuntu.csv, which Ubuntu updates itself, so they stay right without DeeCure changes."

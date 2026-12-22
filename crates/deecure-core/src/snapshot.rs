@@ -29,6 +29,9 @@ pub enum SnapshotKind {
     Boot,
     /// Pending package updates.
     Updates,
+    /// Software removed, replaced, or set up wrong: one entry per problem found
+    /// (docs/01-product/system-breakage/README.md).
+    Integrity,
 }
 
 /// An inventory of one kind, taken at one moment.

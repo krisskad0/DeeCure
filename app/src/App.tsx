@@ -51,6 +51,7 @@ import { SystemOverview } from "./pages/system/Overview";
 import { SystemTime } from "./pages/system/Time";
 import { OverviewIssues } from "./pages/overview/Issues";
 import { OverviewSummary } from "./pages/overview/Summary";
+import { OverviewSystemCheck } from "./pages/overview/SystemCheck";
 import { SystemServices } from "./pages/services/SystemServices";
 import { usePref } from "./prefs";
 import { useRoute } from "./route";
@@ -243,6 +244,8 @@ export default function App() {
     content = <OverviewIssues {...shared} />;
   } else if (route.page.id === "overview" && route.tab.id === "score") {
     content = <OverviewScore {...shared} />;
+  } else if (route.page.id === "overview" && route.tab.id === "check") {
+    content = <OverviewSystemCheck {...shared} />;
   } else if (TABS[route.page.id]?.[route.tab.id]) {
     const Tab = TABS[route.page.id][route.tab.id];
     content = <Tab />;

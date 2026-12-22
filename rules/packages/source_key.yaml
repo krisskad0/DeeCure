@@ -1,0 +1,9 @@
+id: packages.source_key
+category: packages
+name: "Software source key"
+for_each: integrity
+title: "A software source's key expired or is missing"
+explain: "{item.detail} apt refuses that source, so its updates stop. Get the new key from the maker of that software."
+severity:
+  warning: "item.check == 'source_key'"
+learn_more: topics/packages/package-system

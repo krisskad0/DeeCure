@@ -42,7 +42,7 @@ describe("visible pages", () => {
   it("every Beginner sub-page is a real one (a typo would hide it)", () => {
     const shown = menuPages("beginner").flatMap((p) => p.tabs.map((t) => `${p.id}/${t.id}`));
     expect(shown).toEqual([
-      "overview/summary", "overview/issues", "overview/score",
+      "overview/summary", "overview/issues", "overview/check", "overview/score",
       "performance/cpu", "performance/memory", "performance/disk", "performance/network", "performance/gpu",
       "activity/timeline",
       "power/battery", "power/profile", "power/sleep",
@@ -79,8 +79,8 @@ describe("visible pages", () => {
     }
   });
 
-  it("the full view has 76 sub-pages: 75 after the tab merges and the sidebar change, plus Optimize", () => {
-    expect(VISIBLE_PAGES.reduce((n, p) => n + p.tabs.length, 0)).toBe(76);
+  it("the full view has 77 sub-pages: 75 after the tab merges and the sidebar change, plus Optimize and System Check", () => {
+    expect(VISIBLE_PAGES.reduce((n, p) => n + p.tabs.length, 0)).toBe(77);
   });
 
   it("old links to moved sub-pages open the new place", () => {

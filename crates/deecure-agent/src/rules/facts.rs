@@ -24,6 +24,18 @@ pub const LISTS: &[&str] = &[
     "sensors",
     "interfaces",
     "drives",
+    "integrity",
+];
+
+/// Crash reports of these programs count as "the desktop crashed".
+const DESKTOP_PROGRAMS: &[&str] = &[
+    "gnome-shell",
+    "gdm",
+    "gdm3",
+    "gdm-session-worker",
+    "Xwayland",
+    "Xorg",
+    "mutter",
 ];
 
 /// CPU sensor chips: the CPU warning covers them, so the "part too hot" warning leaves them out.
@@ -261,6 +273,33 @@ pub fn gather(store: &Store, now: Timestamp) -> store::Result<Facts> {
         facts.lists.insert("services".into(), items);
     }
 
+    // Software removed, replaced, or set up wrong: one entry per problem (collect/integrity).
+    if let Some(snapshot) = store.latest_snapshot(SnapshotKind::Integrity)? {
+        let items = snapshot
+            .data
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|row| {
+                let mut item = Item {
+                    subject: text(row, "subject")?,
+                    ..Item::default()
+                };
+                for (key, value) in row.as_object()? {
+                    let value = match value {
+                        Json::String(s) => Value::Text(s.clone()),
+                        Json::Bool(b) => Value::Bool(*b),
+                        Json::Number(n) => Value::Number(n.as_f64()?),
+                        _ => continue,
+                    };
+                    item.fields.insert(key.clone(), value);
+                }
+                Some(item)
+            })
+            .collect();
+        facts.lists.insert("integrity".into(), items);
+    }
+
     // How much error counters rose in 24 hours (counters start again at 0 after a restart).
     for name in RISE_24H {
         let points = store.metrics(name, None, Timestamp(now.as_millis() - DAY_MS), now)?;
@@ -310,6 +349,25 @@ pub fn gather(store: &Store, now: Timestamp) -> store::Result<Facts> {
             .values
             .insert(format!("log.{kind}_7d"), Value::Number(of(7)));
     }
+    // The desktop crashing: crash reports of GNOME Shell, the sign-in screen, or X in the last hour.
+    let crashes: f64 = store
+        .events(
+            Timestamp(now.as_millis() - 3_600_000),
+            now,
+            &[EventKind::Crash],
+            1000,
+        )?
+        .iter()
+        .filter(|e| {
+            e.subject
+                .as_deref()
+                .is_some_and(|s| DESKTOP_PROGRAMS.contains(&s))
+        })
+        .map(count)
+        .sum();
+    facts
+        .values
+        .insert("log.desktop_crashes_1h".into(), Value::Number(crashes));
     let oom: f64 = week
         .iter()
         .filter(|e| e.kind == EventKind::OutOfMemoryKill)

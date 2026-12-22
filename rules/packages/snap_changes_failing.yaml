@@ -1,0 +1,9 @@
+id: packages.snap_changes_failing
+category: packages
+name: "Snap changes failing"
+for_each: integrity
+title: "Snap changes keep failing"
+explain: "{item.detail} Snap updates stop while it keeps failing. Run `snap changes` and `snap tasks <id>` to see why."
+severity:
+  warning: "item.check == 'snap_failing'"
+learn_more: topics/packages/snaps-and-flatpaks

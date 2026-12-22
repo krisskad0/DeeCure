@@ -6,3 +6,9 @@ deecure: initial-upload-closes-no-bugs
 # /var/lib/dpkg/status last changed, to read `apt list --upgradable` again right
 # after packages are installed (crates/deecure-agent/src/collect/updates.rs).
 deecure: uses-dpkg-database-directly [usr/libexec/deecure/deecure-agent]
+
+# The helper never reads or parses the dpkg database either. Before it runs
+# `update-alternatives --auto <name>`, it only checks that
+# /var/lib/dpkg/alternatives/<name> exists, so the name is a real system link
+# (crates/deecure-helper/src/actions.rs, set_alternative_auto).
+deecure: uses-dpkg-database-directly [usr/libexec/deecure/deecure-helper]

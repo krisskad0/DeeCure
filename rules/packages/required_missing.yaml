@@ -1,0 +1,11 @@
+id: packages.required_missing
+category: packages
+name: "Required package missing"
+for_each: integrity
+title: "A required package is missing: {item.subject}"
+explain: "{item.detail} Required packages are the base of every Ubuntu system. Putting it back fixes it."
+severity:
+  critical: "item.check == 'required_missing'"
+fixes:
+  - action: packages.restore
+learn_more: topics/packages/core-packages
