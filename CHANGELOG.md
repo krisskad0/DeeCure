@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- A window that was still open from before an update no longer asks for your password to install the same version again. It says that the version is already installed, and to close DeeCure and open it again.
+
 ## [0.1.0-alpha.15] - 2026-12-22
 
 ### Added
