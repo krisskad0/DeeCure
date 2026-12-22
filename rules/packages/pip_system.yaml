@@ -3,7 +3,7 @@ category: packages
 name: "pip changed the system Python"
 for_each: integrity
 title: "pip changed the system Python"
-explain: "{item.detail} Ubuntu's own tools can then fail. Use pipx or a virtual environment for Python packages, and remove what pip added."
+explain: "{item.detail} If you did this on purpose, this is fine, but Ubuntu's own tools can then fail. Use pipx or a virtual environment for Python packages, and remove what pip added."
 severity:
-  warning: "item.check == 'pip_system'"
+  info: "item.check == 'pip_system'"
 learn_more: topics/packages/package-system

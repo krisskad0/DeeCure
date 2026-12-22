@@ -494,18 +494,22 @@ async fn core_packages(c: &Ctx<'_>) -> Vec<Problem> {
                 found.push((
                     *name,
                     "no software source offers the installed version".to_owned(),
+                    true,
                 ));
             } else if let Some(ppa) = sources.iter().find(|s| s.contains("ppa.launchpad")) {
                 let url = ppa.split_whitespace().next().unwrap_or(ppa);
                 found.push((
                     *name,
                     format!("the installed version comes from a PPA ({url})"),
+                    false,
                 ));
             }
         }
         // With empty package lists nothing has a source: that is not this problem.
         if found.len() < installed.len() || installed.len() == 1 {
-            for (name, why) in found {
+            // From no source at all, it can never be updated: a Warning. From a PPA, it is
+            // most often a choice (such as a newer graphics driver for games): Info.
+            for (name, why, no_source) in found {
                 let version = c
                     .pkgs
                     .get(name)
@@ -513,7 +517,8 @@ async fn core_packages(c: &Ctx<'_>) -> Vec<Problem> {
                     .unwrap_or_default();
                 out.push(
                     problem("core_foreign", name, format!("{name} {version}: {why}."))
-                        .with("version", version),
+                        .with("version", version)
+                        .with("no_source", no_source),
                 );
             }
         }
@@ -744,7 +749,10 @@ async fn package_system(c: &Ctx<'_>) -> Vec<Problem> {
                         ),
                     )
                     .with("release", rel)
-                    .with("fixable", fixable),
+                    .with("fixable", fixable)
+                    // Ubuntu's own source must name this release (a Warning). An outside maker
+                    // may have no source for this release yet, so it is often a choice (Info).
+                    .with("ubuntu", ubuntu_archive(s)),
                 );
             }
         }

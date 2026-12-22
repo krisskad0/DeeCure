@@ -361,6 +361,77 @@ severity:
         );
     }
 
+    /// Something people often do on purpose is Info; only real breakage is a Warning
+    /// (docs/01-product/system-breakage/README.md, "Choices are Info, not warnings").
+    #[test]
+    fn choices_in_the_breakage_catalog_are_info() {
+        let (rules, errors) = super::super::load_dir(std::path::Path::new("../../rules"));
+        assert!(errors.is_empty(), "{errors:?}");
+        let level = |id: &str, check: &str, flag: Option<(&str, bool)>| {
+            let mut fields = BTreeMap::from([
+                ("check".into(), Value::Text(check.into())),
+                ("detail".into(), Value::Text("x".into())),
+            ]);
+            if let Some((name, on)) = flag {
+                fields.insert(name.into(), Value::Bool(on));
+            }
+            let facts = Facts {
+                lists: BTreeMap::from([(
+                    "integrity".into(),
+                    vec![Item {
+                        subject: "s".into(),
+                        fields,
+                    }],
+                )]),
+                ..Facts::default()
+            };
+            let rule = rules.iter().find(|r| r.id.as_str() == id).expect(id);
+            match &evaluate(rule, &facts).unwrap()[0].1 {
+                Outcome::Fired { severity, .. } => *severity,
+                other => panic!("{id}: {other:?}"),
+            }
+        };
+        let src = "packages.source_other_release";
+        assert_eq!(
+            level(src, "source_other_release", Some(("ubuntu", true))),
+            Severity::Warning
+        );
+        assert_eq!(
+            level(src, "source_other_release", Some(("ubuntu", false))),
+            Severity::Info
+        );
+        let core = "packages.core_foreign";
+        assert_eq!(
+            level(core, "core_foreign", Some(("no_source", true))),
+            Severity::Warning
+        );
+        assert_eq!(
+            level(core, "core_foreign", Some(("no_source", false))),
+            Severity::Info
+        );
+        assert_eq!(
+            level("packages.held_security", "held_security", None),
+            Severity::Info
+        );
+        assert_eq!(
+            level("packages.pip_system", "pip_system", None),
+            Severity::Info
+        );
+        assert_eq!(
+            level("system.boots_to_text", "default_target", None),
+            Severity::Info
+        );
+        // The risk is real even when it was done on purpose.
+        assert_eq!(
+            level("packages.desktop_removed", "desktop_removed", None),
+            Severity::Warning
+        );
+        assert_eq!(
+            level("security.ld_preload", "ld_preload", None),
+            Severity::Warning
+        );
+    }
+
     #[test]
     fn for_each_gives_one_outcome_per_item_and_none_without_the_list() {
         let results = evaluate(

@@ -3,9 +3,10 @@ category: packages
 name: "Source for another release"
 for_each: integrity
 title: "A software source is for another Ubuntu release"
-explain: "{item.detail} It can install packages built for another release, which breaks libraries. Turn the source off, then add the one for your release from its maker's page."
+explain: "{item.detail} It can install packages built for another release, which can break libraries. Ubuntu's own sources must name your release. If this is an outside maker's source and you added it on purpose because the maker has no source for your release yet, this is fine. Otherwise turn the source off, then add the one for your release from its maker's page."
 severity:
-  warning: "item.check == 'source_other_release'"
+  warning: "item.check == 'source_other_release' and item.ubuntu"
+  info: "item.check == 'source_other_release'"
 fixes:
   - action: packages.disable_source
 learn_more: topics/packages/package-system

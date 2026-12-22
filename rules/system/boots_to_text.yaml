@@ -3,9 +3,9 @@ category: system
 name: "Starts without the desktop"
 for_each: integrity
 title: "The computer starts without the desktop"
-explain: "{item.detail} After the restart only a text sign-in appears."
+explain: "{item.detail} After the restart only a text sign-in appears. If you chose a text start on purpose, this is fine."
 severity:
-  warning: "item.check == 'default_target'"
+  info: "item.check == 'default_target'"
 fixes:
   - action: system.set_graphical_target
 learn_more: topics/system/start-up
