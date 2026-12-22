@@ -94,7 +94,9 @@ sudo apt install deecure deecure-desktop</code></pre></div>
 <p>Open the app menu and search for <strong>DeeCure</strong>. The first time, four short screens explain what DeeCure does and run a first check. In the terminal, run <code>deecure status</code>.</p>
 <p><strong>Access:</strong> DeeCure reads everything your account can read without a password. Some details (disk health, firewall rules) and fixes that change the system need the admin helper, which comes with the package. When you use one of them, Ubuntu asks for your password, each time. Nothing runs as admin without your OK.</p>
 <h2 id="update">Update<a class="anchor" href="#update" aria-label="Link to this part">#</a></h2>
-<p>Updates come with your normal Ubuntu updates, in <strong>Software Updater</strong>. Or run:</p>
+<p>DeeCure updates itself. When a new version is out, an <strong>Update</strong> button appears at the top right of the window, next to the bell. Click it: it asks for your password, shows how far the update is, and then opens the new version by itself. You can also choose to install updates automatically in <strong>Settings › About › Updates</strong>.</p>
+<p>The small number under the DeeCure name, at the top left, is the version you use now.</p>
+<p>Once DeeCure comes from its APT repository, its updates come with your normal Ubuntu updates, in <strong>Software Updater</strong>. Or run:</p>
 <div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">sudo apt update &amp;&amp; sudo apt upgrade</code></pre></div>
 <h2 id="uninstall">Uninstall<a class="anchor" href="#uninstall" aria-label="Link to this part">#</a></h2>
 <div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">sudo sh install.sh --uninstall</code></pre></div>
