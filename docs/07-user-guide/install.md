@@ -98,7 +98,11 @@ Open the app menu and search for **DeeCure**. The first time, four short screens
 
 ## Update
 
-Updates come with your normal Ubuntu updates, in **Software Updater**. Or run:
+DeeCure updates itself. When a new version is out, an **Update** button appears at the top right of the window, next to the bell. Click it: it asks for your password, shows how far the update is, and then opens the new version by itself. You can also choose to install updates automatically in **Settings › About › Updates**.
+
+The small number under the DeeCure name, at the top left, is the version you use now.
+
+Once DeeCure comes from its APT repository, its updates come with your normal Ubuntu updates, in **Software Updater**. Or run:
 
 ```bash
 sudo apt update && sudo apt upgrade

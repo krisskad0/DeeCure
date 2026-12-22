@@ -9,7 +9,7 @@ deecure/
 ├── .github/                 # Issue and PR templates; CI (workflows/ci.yml) and releases (workflows/release.yml)
 ├── app/                     # Desktop app: Tauri v2 + React + TypeScript
 │   ├── src/                 #   React UI
-│   │   ├── shell/           #     Top bar, sidebar, page header, palette, drawers, fix drawer, onboarding
+│   │   ├── shell/           #     Top bar (with the Update button), sidebar, page header, palette, drawers, fix drawer, background fixes (Tasks.tsx), onboarding
 │   │   ├── components/      #     The spec's components and SVG charts
 │   │   ├── pages/<page>/    #     One folder per page; every tab shows real data
 │   │   ├── spec/            #     Generated from the UI spec by scripts/gen-ui.py (do not edit)

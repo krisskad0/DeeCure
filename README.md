@@ -28,7 +28,7 @@ On **Ubuntu 24.04 LTS or 26.04 LTS**, open the Terminal (`Ctrl` + `Alt` + `T`) a
 curl -fsSL https://raw.githubusercontent.com/krisskad0/DeeCure/main/packaging/install.sh | sudo sh
 ```
 
-Then open **DeeCure** from the app menu. It updates itself after that: it tells you when a new version is out and installs it after your OK. [All install options](docs/07-user-guide/install.md)
+Then open **DeeCure** from the app menu. It updates itself after that: when a new version is out, an **Update** button appears at the top right, and one click installs it. [All install options](docs/07-user-guide/install.md)
 
 ---
 
@@ -138,7 +138,7 @@ Battery charge limits (presets or your own), charge mode, CPU turbo, the highest
 
 ### Safe fixes with undo
 
-Every fix shows its steps and commands first. Untick any step. Admin steps ask for your password through the normal Ubuntu dialog. DeeCure checks the result and keeps an undo, and tells you before running a step that cannot be undone.
+Every fix shows its steps and commands first. Untick any step. Admin steps ask for your password through the normal Ubuntu dialog. While a fix runs, a progress bar and the live output of each command show what happens, and you can send it to the background and keep working. DeeCure checks the result and keeps an undo, and tells you before running a step that cannot be undone.
 
 Built-in guard rails: an update never removes other packages and keeps settings files you changed; a clean-up that would remove the desktop, the network, sudo, or the running kernel is refused; the login screen and your session are never restarted or ended; turning the firewall on keeps SSH connected; and a power setting that froze the computer is skipped at the next start.
 

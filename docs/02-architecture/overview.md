@@ -36,7 +36,7 @@ flowchart TB
 | **deecure-agent** | Normal user (systemd user service) | Collects data every minute, saves history and what changed, runs the rules, plans fixes, sends notifications and the weekly summary, and answers the app and the CLI |
 | **deecure-fix** (library) | Normal user, inside the app or the CLI | Runs the chosen steps of a fix plan in the person's session, so polkit can ask for the password, and takes them back for undo ([Fix engine](fix-engine.md)) |
 | **deecure-helper** | Root, started by D-Bus only when called | Runs a fixed list of allowed admin actions and admin-only read-outs, with strict input checks and an audit log ([Helper](helper.md)) |
-| **Desktop app** | Normal user | All screens, the fix drawer, the optional tray icon; talks to the agent over the local socket |
+| **Desktop app** | Normal user | All screens, the fix drawer and fixes running in the background, the optional tray icon; talks to the agent over the local socket |
 | **CLI** | Normal user | `deecure status`, `history`, `report`, `fix`, `undo`, with `--json` for scripts ([CLI](cli.md)) |
 | **Knowledge base** | Files shipped with the app | Plain-English meanings of services, errors, ports, packages, and how-to topics |
 | **AI assistant** | Planned (Phase 4) | Will answer questions using only read-only data from the agent ([AI assistant](ai-assistant.md)) |
@@ -61,7 +61,7 @@ flowchart TB
 | --- | --- | --- | --- |
 | Desktop app → agent | Unix socket `$XDG_RUNTIME_DIR/deecure/agent.sock` | JSON-RPC 2.0, one message per line ([IPC protocol](ipc-protocol.md)) | The Tauri Rust side holds the connection. The React UI calls Tauri commands. |
 | CLI → agent | Same socket | Same | `--json` prints the raw result |
-| App or CLI → helper | D-Bus system bus, name `io.github.krisskad0.DeeCure.Helper`, interface `…Helper1` | D-Bus methods from a fixed list | polkit asks for the password for each call. Fix steps run in the person's session, never in the agent. |
+| App or CLI → helper | D-Bus system bus, name `io.github.krisskad0.DeeCure.Helper`, interface `…Helper1` | D-Bus methods from a fixed list; a step's live output comes back as `Output` signals sent to the caller only | polkit asks for the password for each call. Fix steps run in the person's session, never in the agent. |
 | Agent → system | `/proc`, `/sys`, `/etc`, logs, `journalctl`, read-only programs (`apt list`, `snap list`, `docker ps`…), D-Bus (systemd, logind, NetworkManager, UPower, BlueZ, fwupd) | - | Read-only. D-Bus services are asked only when they already run, so nothing is started. |
 | Agent → desktop | Session D-Bus, `org.freedesktop.Notifications` | Notify | Only when a notification service already runs ([Notifications](notifications.md)) |
 | App → app | Unix socket `$XDG_RUNTIME_DIR/deecure/desktop.sock` | `show` | A second start shows the running window instead of opening another copy |
