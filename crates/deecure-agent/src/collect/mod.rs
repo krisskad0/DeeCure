@@ -171,13 +171,31 @@ pub async fn run(
 
     let (mut services_at, mut slow_at) = (None, None);
     loop {
-        // Every minute, or right away when a fix asks for a fresh check.
-        let forced = tokio::select! {
-            _ = timer.tick() => false,
-            () = recheck.notified() => true,
+        // Every minute, or right away when a fix asks for a fresh check, or when the integrity
+        // checks, which run on their own, have an answer.
+        let wake = tokio::select! {
+            _ = timer.tick() => Wake::Minute,
+            () = recheck.notified() => Wake::Recheck,
+            () = integrity.ready() => Wake::Integrity,
         };
         let now = Timestamp::now();
+        let forced = wake == Wake::Recheck;
         let mut sample = Sample::default();
+        if wake == Wake::Integrity {
+            // Save it and check the rules now, without the other collectors.
+            integrity_answer(
+                &mut integrity,
+                &store,
+                &root,
+                now,
+                false,
+                &mut sample,
+                &mut failing,
+            )
+            .await;
+            save(&store, &sample, now, &mut after_save);
+            continue;
+        }
         for collector in &mut collectors {
             let result = collector.collect(&root, now);
             merge(&mut sample, &mut failing, collector.name(), result);
@@ -197,17 +215,18 @@ pub async fn run(
             let result = health_slow.collect(&root, now).await;
             merge(&mut sample, &mut failing, HealthSlow::NAME, result);
         }
-        // Every 15 minutes, and right after a fix so a repaired problem clears at once.
-        if forced || integrity.due(now) {
-            let before = integrity.was_admin;
-            let result = integrity.collect(&root, now).await;
-            merge(&mut sample, &mut failing, Integrity::NAME, result);
-            if let Some(admin) = integrity.was_admin
-                && before != Some(admin)
-                && let Err(e) = store::lock(&store).set_setting(WAS_ADMIN_SETTING, &admin)
-            {
-                eprintln!("deecure-agent: could not save {WAS_ADMIN_SETTING}: {e}");
-            }
+        // Right after a fix, a fresh integrity run, so a repaired problem clears at once.
+        if forced {
+            integrity_answer(
+                &mut integrity,
+                &store,
+                &root,
+                now,
+                true,
+                &mut sample,
+                &mut failing,
+            )
+            .await;
         }
         let result = traffic.collect(&root, now).await;
         merge(&mut sample, &mut failing, AppTraffic::NAME, result);
@@ -216,6 +235,55 @@ pub async fn run(
         let result = backups.collect(&root, now).await;
         merge(&mut sample, &mut failing, Backups::NAME, result);
         save(&store, &sample, now, &mut after_save);
+        if !forced {
+            // Every 15 minutes. It starts after the save, so the first result after start never
+            // shares the disk with it; its answer is saved when it ends (`Wake::Integrity`).
+            let mut later = Sample::default();
+            integrity_answer(
+                &mut integrity,
+                &store,
+                &root,
+                now,
+                false,
+                &mut later,
+                &mut failing,
+            )
+            .await;
+            if !later.snapshots.is_empty() {
+                save(&store, &later, now, &mut after_save);
+            }
+        }
+    }
+}
+
+/// What woke the collection loop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Wake {
+    Minute,
+    Recheck,
+    Integrity,
+}
+
+/// Starts the integrity checks when due (or fresh, after a fix), adds an answer that is ready,
+/// and keeps "was an admin" in the database when it changes.
+async fn integrity_answer(
+    integrity: &mut Integrity,
+    store: &SharedStore,
+    root: &SystemRoot,
+    now: Timestamp,
+    fresh: bool,
+    sample: &mut Sample,
+    failing: &mut HashSet<&'static str>,
+) {
+    let before = integrity.was_admin;
+    if let Some(result) = integrity.collect(root, now, fresh).await {
+        merge(sample, failing, Integrity::NAME, result);
+    }
+    if let Some(admin) = integrity.was_admin
+        && before != Some(admin)
+        && let Err(e) = store::lock(store).set_setting(WAS_ADMIN_SETTING, &admin)
+    {
+        eprintln!("deecure-agent: could not save {WAS_ADMIN_SETTING}: {e}");
     }
 }
 

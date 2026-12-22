@@ -2,7 +2,7 @@
 
 [Docs](../../README.md) › [Product](../README.md)
 
-**Status: approved and built (2026-12-22).** The checks run in the agent's `Integrity` collector every 15 minutes (and on every recheck); the rules are in `rules/`, the help pages in `kb/topics/`. The pages below still show the plan as it was written; [What was built](#what-was-built) lists each warning and where the build differs from the plan.
+**Status: approved and built (2026-12-22).** The checks run in the agent's `Integrity` collector every 15 minutes (and on every recheck), in their own task, so the first result after start never waits for them; the rules are in `rules/`, the help pages in `kb/topics/`. The pages below still show the plan as it was written; [What was built](#what-was-built) lists each warning and where the build differs from the plan.
 
 The [health warnings](../health-warnings.md) watch the hardware, the disks, power, the network, and security. This catalog adds the other big cause of a broken Ubuntu: **software that was removed, replaced, or set up wrong**. Examples: the system Python was removed or swapped, `/etc/fstab` names a disk that is gone, files in the home folder belong to root after a `sudo` mistake, or a software source for another Ubuntu release was added.
 

@@ -142,14 +142,34 @@ const NEVER_MASKED: &[&str] = &[
 ];
 
 /// Reads the system for broken software, every 15 minutes.
+///
+/// A run takes a second or two on a desktop, and much longer on a cold disk with many packages
+/// (11 s on a CI runner), so it goes on in its own task: the minute's collection, and the first
+/// result after start, never wait for it. The caller saves the answer as soon as the task ends
+/// ([`Integrity::ready`]). After a fix, [`Integrity::collect`] waits a little for a fresh run,
+/// so a repaired problem clears at once.
 #[derive(Debug, Default)]
 pub struct Integrity {
+    /// When the newest run started.
     last: Option<Timestamp>,
-    /// The last daily `dpkg --verify` result and when it ran.
+    /// The last daily `dpkg --verify` result and when it ran. It moves into a run while one
+    /// goes on, and comes back with its answer.
     verified: Option<(Timestamp, Vec<Problem>)>,
     /// Whether this user was an admin at the last check. The caller keeps it in the database,
     /// so "you are no longer an admin" survives a restart.
     pub was_admin: Option<bool>,
+    /// The run in progress.
+    running: Option<tokio::task::JoinHandle<Done>>,
+    /// A run that ended and whose answer is not used yet.
+    done: Option<Done>,
+}
+
+/// What one run gives back: its inventory, and the state the next run needs.
+#[derive(Debug)]
+struct Done {
+    sample: io::Result<Sample>,
+    verified: Option<(Timestamp, Vec<Problem>)>,
+    was_admin: Option<bool>,
 }
 
 impl Integrity {
@@ -158,6 +178,9 @@ impl Integrity {
     /// 15 minutes, a little early so timer jitter never skips a run.
     const EVERY_MS: i64 = 15 * 60_000 - 5_000;
     const DAY_MS: i64 = 86_400_000;
+    /// How long the check after a fix waits for a fresh run. A slower run goes on, and its
+    /// answer is saved when it ends.
+    const WAIT: Duration = Duration::from_secs(15);
 
     /// True when a run is due.
     pub fn due(&self, now: Timestamp) -> bool {
@@ -165,86 +188,170 @@ impl Integrity {
             .is_none_or(|l| now.as_millis() - l.as_millis() >= Self::EVERY_MS)
     }
 
-    /// Runs every check and returns the list as one inventory.
-    pub async fn collect(&mut self, root: &SystemRoot, now: Timestamp) -> io::Result<Sample> {
+    /// Starts a run when one is due, and gives the answer of a run that has ended, if any.
+    /// With `fresh` (right after a fix), it starts a new run even when none is due and waits
+    /// up to [`Self::WAIT`] for it; a run that started before the fix ends first, as it may
+    /// have missed the change. Never waits otherwise.
+    pub async fn collect(
+        &mut self,
+        root: &SystemRoot,
+        now: Timestamp,
+        fresh: bool,
+    ) -> Option<io::Result<Sample>> {
+        let until = tokio::time::Instant::now() + Self::WAIT;
+        let mut older = None;
+        if fresh {
+            self.wait(until).await;
+            older = self.finish().await;
+        }
+        if (fresh || self.due(now)) && self.running.is_none() {
+            self.start(root, now);
+            if fresh {
+                self.wait(until).await;
+            }
+        }
+        self.finish().await.or(older)
+    }
+
+    /// Ends when the run in progress ends (never while none runs), keeping its answer for the
+    /// next [`Self::collect`]. Safe to use in `tokio::select!`: if another branch wins, the run
+    /// goes on.
+    pub async fn ready(&mut self) {
+        let Some(running) = self.running.as_mut() else {
+            return std::future::pending().await;
+        };
+        let ended = running.await;
+        self.running = None;
+        self.done = Some(self.ended(ended));
+    }
+
+    fn start(&mut self, root: &SystemRoot, now: Timestamp) {
         self.last = Some(now);
-        let ctx = Ctx::load(root, now);
-        let mut out = Vec::new();
-        out.extend(core_packages(&ctx).await);
-        out.extend(package_system(&ctx).await);
-        out.extend(boot(&ctx).await);
-        out.extend(sign_in(&ctx).await);
-        out.extend(self.admin_rights(&ctx));
-        out.extend(system_files(&ctx).await);
-        out.extend(network(&ctx).await);
-        out.extend(versions(&ctx));
-        out.extend(snaps_and_flatpaks(&ctx).await);
-        out.extend(admin_reads(&ctx));
-        let fresh = self
-            .verified
-            .as_ref()
-            .is_some_and(|(at, _)| now.as_millis() - at.as_millis() < Self::DAY_MS);
-        if !fresh {
-            self.verified = Some((now, verify(&ctx).await));
+        let (root, verified, was_admin) = (root.clone(), self.verified.take(), self.was_admin);
+        self.running = Some(tokio::spawn(check_all(root, now, verified, was_admin)));
+    }
+
+    async fn wait(&self, until: tokio::time::Instant) {
+        while self.running.as_ref().is_some_and(|r| !r.is_finished())
+            && tokio::time::Instant::now() < until
+        {
+            tokio::time::sleep(Duration::from_millis(50)).await;
         }
-        if let Some((_, found)) = &self.verified {
-            out.extend(found.iter().cloned());
+    }
+
+    /// Takes the answer of a run that has ended, and keeps its state for the next run.
+    async fn finish(&mut self) -> Option<io::Result<Sample>> {
+        if self.running.as_ref().is_some_and(|r| r.is_finished())
+            && let Some(running) = self.running.take()
+        {
+            let ended = running.await;
+            self.done = Some(self.ended(ended));
         }
-        out.sort_by(|a, b| (a.check, &a.subject).cmp(&(b.check, &b.subject)));
-        out.dedup_by(|a, b| a.check == b.check && a.subject == b.subject);
-        Ok(Sample {
+        let done = self.done.take()?;
+        self.verified = done.verified;
+        self.was_admin = done.was_admin;
+        Some(done.sample)
+    }
+
+    /// A run that stopped by a panic gives an error and keeps the admin state as it was.
+    fn ended(&self, ended: Result<Done, tokio::task::JoinError>) -> Done {
+        ended.unwrap_or_else(|e| Done {
+            sample: Err(io::Error::other(e)),
+            verified: None,
+            was_admin: self.was_admin,
+        })
+    }
+}
+
+/// One run of every check, as one inventory.
+async fn check_all(
+    root: SystemRoot,
+    now: Timestamp,
+    mut verified: Option<(Timestamp, Vec<Problem>)>,
+    mut was_admin: Option<bool>,
+) -> Done {
+    let ctx = Ctx::load(&root, now);
+    let mut out = Vec::new();
+    out.extend(core_packages(&ctx).await);
+    out.extend(package_system(&ctx).await);
+    out.extend(boot(&ctx).await);
+    out.extend(sign_in(&ctx).await);
+    out.extend(admin_rights(&ctx, &mut was_admin));
+    out.extend(system_files(&ctx).await);
+    out.extend(network(&ctx).await);
+    out.extend(versions(&ctx));
+    out.extend(snaps_and_flatpaks(&ctx).await);
+    out.extend(admin_reads(&ctx));
+    let fresh = verified
+        .as_ref()
+        .is_some_and(|(at, _)| now.as_millis() - at.as_millis() < Integrity::DAY_MS);
+    if !fresh {
+        verified = Some((now, verify(&ctx).await));
+    }
+    if let Some((_, found)) = &verified {
+        out.extend(found.iter().cloned());
+    }
+    out.sort_by(|a, b| (a.check, &a.subject).cmp(&(b.check, &b.subject)));
+    out.dedup_by(|a, b| a.check == b.check && a.subject == b.subject);
+    let sample = serde_json::to_value(&out)
+        .map_err(io::Error::other)
+        .map(|data| Sample {
             metrics: Vec::new(),
             snapshots: vec![Snapshot {
                 kind: SnapshotKind::Integrity,
                 taken_at: now,
-                data: serde_json::to_value(&out).map_err(io::Error::other)?,
+                data,
             }],
-        })
+        });
+    Done {
+        sample,
+        verified,
+        was_admin,
     }
+}
 
-    /// Admin rights that need no password: `sudo` itself, and "you are no longer an admin".
-    fn admin_rights(&mut self, c: &Ctx) -> Vec<Problem> {
-        let mut out = Vec::new();
-        if let Ok(m) = std::fs::metadata(c.root.path("/usr/bin/sudo")) {
-            let mode = m.permissions().mode();
-            if m.uid() != 0 || mode & 0o4000 == 0 || mode & 0o022 != 0 {
-                let package = ["sudo-rs", "sudo"]
-                    .into_iter()
-                    .find(|p| c.installed(p))
-                    .unwrap_or("sudo");
-                out.push(
-                    problem(
-                        "sudo_setuid",
-                        package,
-                        format!(
-                            "/usr/bin/sudo is owned by UID {} with mode {:o}; it must be owned by root with mode 4755.",
-                            m.uid(),
-                            mode & 0o7777
-                        ),
-                    )
-                    .with("package", package),
-                );
-            }
+/// Admin rights that need no password: `sudo` itself, and "you are no longer an admin".
+fn admin_rights(c: &Ctx, was_admin: &mut Option<bool>) -> Vec<Problem> {
+    let mut out = Vec::new();
+    if let Ok(m) = std::fs::metadata(c.root.path("/usr/bin/sudo")) {
+        let mode = m.permissions().mode();
+        if m.uid() != 0 || mode & 0o4000 == 0 || mode & 0o022 != 0 {
+            let package = ["sudo-rs", "sudo"]
+                .into_iter()
+                .find(|p| c.installed(p))
+                .unwrap_or("sudo");
+            out.push(
+                problem(
+                    "sudo_setuid",
+                    package,
+                    format!(
+                        "/usr/bin/sudo is owned by UID {} with mode {:o}; it must be owned by root with mode 4755.",
+                        m.uid(),
+                        mode & 0o7777
+                    ),
+                )
+                .with("package", package),
+            );
         }
-        if let (Some(me), Some(groups)) = (&c.me, c.read("/etc/group")) {
-            let member = |g: &str| {
-                parse::group(&groups, g)
-                    .is_some_and(|(gid, members)| gid == me.gid || members.contains(&me.name))
-            };
-            let admin = member("sudo") || member("admin");
-            if !admin && self.was_admin == Some(true) {
-                out.push(problem(
-                    "lost_admin",
-                    me.name.clone(),
-                    format!("{} was in the sudo group before and is not now.", me.name),
-                ));
-            }
-            if admin || self.was_admin.is_none() {
-                self.was_admin = Some(admin);
-            }
-        }
-        out
     }
+    if let (Some(me), Some(groups)) = (&c.me, c.read("/etc/group")) {
+        let member = |g: &str| {
+            parse::group(&groups, g)
+                .is_some_and(|(gid, members)| gid == me.gid || members.contains(&me.name))
+        };
+        let admin = member("sudo") || member("admin");
+        if !admin && *was_admin == Some(true) {
+            out.push(problem(
+                "lost_admin",
+                me.name.clone(),
+                format!("{} was in the sudo group before and is not now.", me.name),
+            ));
+        }
+        if admin || was_admin.is_none() {
+            *was_admin = Some(admin);
+        }
+    }
+    out
 }
 
 /// What every check reads once.
@@ -1667,6 +1774,43 @@ mod tests {
             desktop: true,
             me: None,
         }
+    }
+
+    /// The first result after start never waits for these checks; a fix waits for a fresh run.
+    #[tokio::test]
+    async fn runs_on_its_own_and_waits_only_after_a_fix() {
+        let root = fixture_root("integrity-background", &[("/etc/group", "sudo:x:27:\n")]);
+        let mut checks = Integrity::default();
+        let short = Duration::from_millis(50);
+        let integrity_snapshot = |r: Option<io::Result<Sample>>| {
+            let sample = r.expect("an answer").expect("no error");
+            sample.snapshots.len() == 1 && sample.snapshots[0].kind == SnapshotKind::Integrity
+        };
+
+        // Nothing runs yet, so there is nothing to wait for.
+        assert!(tokio::time::timeout(short, checks.ready()).await.is_err());
+
+        // At start a run is due: it starts, and the call gives no answer instead of waiting.
+        let start = Timestamp(1_800_000_000_000);
+        assert!(checks.collect(&root, start, false).await.is_none());
+        tokio::time::timeout(Duration::from_secs(30), checks.ready())
+            .await
+            .expect("the run ends");
+        assert!(integrity_snapshot(
+            checks.collect(&root, start, false).await
+        ));
+        assert!(checks.verified.is_some(), "the daily verify result is kept");
+
+        // Not due a minute later: no new run.
+        let minute = Timestamp(start.as_millis() + 60_000);
+        assert!(checks.collect(&root, minute, false).await.is_none());
+        assert!(tokio::time::timeout(short, checks.ready()).await.is_err());
+
+        // Right after a fix, a fresh run starts and the call waits for its answer.
+        assert!(integrity_snapshot(
+            checks.collect(&root, minute, true).await
+        ));
+        assert!(checks.running.is_none() && checks.verified.is_some());
     }
 
     #[test]
